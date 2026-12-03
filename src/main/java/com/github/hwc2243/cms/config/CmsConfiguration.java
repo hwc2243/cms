@@ -13,7 +13,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
  */
 @Configuration(proxyBeanMethods = false)
 @ComponentScan(basePackages = {
-    "com.github.hwc2243.cms",
+    "com.github.hwc2243.cms.service",
     "com.github.hwc2243.documentlibrary.service"
 })
 @EntityScan(basePackageClasses = ContentPageEntity.class)

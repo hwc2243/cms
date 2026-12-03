@@ -25,7 +25,8 @@
 <body>
   <p class="message" th:if="${message}" th:text="${message}">Message</p>
   <header>
-    <h1 th:text="${page.title}">CMS Example</h1>
+    <h1 th:if="${#lists.isEmpty(page.blocks) or !page.blocks[0].html.startsWith('<h1>')}"
+        th:text="${page.title}">CMS Example</h1>
     <p class="preview-banner" th:if="${draftPreview == true}">
       <span>Draft preview — these changes are not published.</span>
     </p>
@@ -54,7 +55,8 @@
           <button class="danger" type="submit" title="Delete draft" aria-label="Delete draft"><i class="bi bi-trash" aria-hidden="true"></i></button>
         </form>
       </div>
-      <h2 th:if="${block.heading != null}" th:text="${block.heading}">Block heading</h2>
+      <h2 th:if="${block.heading != null and !block.html.startsWith('<h1>')}"
+          th:text="${block.heading}">Block heading</h2>
       <div th:utext="${block.html}">
         Rendered content
       </div>

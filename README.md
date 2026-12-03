@@ -20,10 +20,9 @@ to edit the block. Markdown blocks expose the Markdown source; rich-text blocks
 use a Tiptap visual editor. **Save draft** stores the edit without changing the
 published page; **Publish draft** makes it live.
 
-`RICH_TEXT` blocks store sanitized HTML in `contentBlock.body`. The example
-loads pinned Tiptap browser modules from `esm.sh`; applications embedding the
-CMS should bundle those modules with their own frontend build. Rich text is
-sanitized both before persistence and before server-side rendering.
+`RICH_TEXT` blocks store sanitized HTML in `contentBlock.body`. Tiptap is
+bundled into the CMS JAR during the Maven build. Rich text is sanitized both
+before persistence and before server-side rendering.
 
 The executable artifact is also produced as:
 
@@ -38,9 +37,9 @@ npm in `PATH`. The resulting editor bundle is served from
 
 ## Use the module in a host application
 
-Add the CMS dependency and import the generated configuration/components from
-the `com.github.hwc2243.cms` package. The host application should provide its
-own database, security, cache configuration, and public asset URL provider.
+See [docs/USAGE.md](docs/USAGE.md) for dependency, configuration, persistence,
+rendering, and host-controller examples. See [docs/SECURITY.md](docs/SECURITY.md)
+for Spring Security configuration and authorization guidance.
 
 Create and publish content through `ContentManagementService`:
 
