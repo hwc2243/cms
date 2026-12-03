@@ -2,11 +2,13 @@ package com.github.hwc2243.cms.example;
 
 import com.github.hwc2243.cms.dto.ContentBlockDTO;
 import com.github.hwc2243.cms.dto.ContentPageDTO;
+import com.github.hwc2243.cms.model.ContentBlockBlockType;
 import com.github.hwc2243.cms.model.ContentBlockContentState;
 import com.github.hwc2243.cms.service.ContentBlockService;
 import com.github.hwc2243.cms.service.ContentManagementService;
 import com.github.hwc2243.cms.service.RenderedContentPage;
 import com.github.hwc2243.cms.service.ContentPageService;
+import com.github.hwc2243.cms.service.ContentRenderer;
 import com.github.hwc2243.cms.service.ServiceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -21,14 +23,17 @@ public class ExampleContentController {
   private final ContentManagementService contentManagementService;
   private final ContentBlockService blockService;
   private final ContentPageService pageService;
+  private final ContentRenderer contentRenderer;
 
   public ExampleContentController(
       ContentManagementService contentManagementService,
       ContentBlockService blockService,
-      ContentPageService pageService) {
+      ContentPageService pageService,
+      ContentRenderer contentRenderer) {
     this.contentManagementService = contentManagementService;
     this.blockService = blockService;
     this.pageService = pageService;
+    this.contentRenderer = contentRenderer;
   }
 
   @GetMapping("/")
@@ -70,6 +75,9 @@ public class ExampleContentController {
       }
       model.addAttribute("page", page);
       model.addAttribute("block", block);
+      model.addAttribute("richText", block.getBlockType() == ContentBlockBlockType.RICH_TEXT);
+      model.addAttribute("editorBody", block.getBlockType() == ContentBlockBlockType.RICH_TEXT
+          ? contentRenderer.richText(block.getBody()) : block.getBody());
       return "example/edit";
     } catch (ServiceException ex) {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,

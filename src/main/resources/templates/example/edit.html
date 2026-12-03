@@ -7,6 +7,18 @@
   <style>
     body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 3rem auto; max-width: 60rem; padding: 0 1rem; }
     textarea { box-sizing: border-box; font: 1rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 22rem; padding: 1rem; width: 100%; }
+    .editor-toolbar { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .5rem; }
+    .editor-toolbar button { background: #f1f3f5; color: #222; padding: .4rem .65rem; }
+    .toolbar-popup-container { position: relative; }
+    .toolbar-popup { background: white; border: 1px solid #adb5bd; border-radius: .35rem; box-shadow: 0 .35rem .9rem #0003; display: grid; gap: .35rem; left: 0; min-width: 9rem; padding: .5rem; position: absolute; top: calc(100% + .35rem); z-index: 10; }
+    .toolbar-popup[hidden] { display: none; }
+    .color-palette { display: grid; gap: .3rem; grid-template-columns: repeat(4, 1.5rem); }
+    .color-swatch { border: 1px solid #adb5bd !important; border-radius: 50% !important; height: 1.5rem; padding: 0 !important; width: 1.5rem; }
+    .heading-option { text-align: left; white-space: nowrap; }
+    .editor-toolbar button.is-active { background: #4656c8; color: white; }
+    .rich-text-editor { border: 1px solid #adb5bd; border-radius: .3rem; min-height: 22rem; padding: 1rem; }
+    .rich-text-editor:focus { border-color: #4656c8; box-shadow: 0 0 0 .2rem #4656c833; outline: 0; }
+    .rich-text-editor p:first-child { margin-top: 0; }
     .actions { display: flex; gap: .75rem; margin-top: 1rem; }
     button, a { border: 0; border-radius: .3rem; cursor: pointer; display: inline-block; padding: .65rem 1rem; text-decoration: none; }
     button[type=submit] { background: #4656c8; color: white; }
@@ -15,21 +27,78 @@
   </style>
 </head>
 <body>
-  <h1>Edit Markdown</h1>
+  <h1 th:text="${richText ? 'Edit Rich Text' : 'Edit Markdown'}">Edit Content</h1>
   <p th:text="${page.title}">CMS Example</p>
 
   <form method="post" action="/edit">
     <input type="hidden" name="blockId" th:value="${block.id}">
-    <textarea name="body" th:text="${block.body}" aria-label="Markdown content"></textarea>
+    <div class="editor-toolbar" th:if="${richText}" aria-label="Rich text formatting">
+      <button type="button" data-command="toggleBold"><strong>B</strong></button>
+      <button type="button" data-command="toggleItalic"><em>I</em></button>
+      <div class="toolbar-popup-container">
+        <button type="button" data-popup-toggle="color-popup">Text color</button>
+        <div id="color-popup" class="toolbar-popup" hidden>
+          <span>Basic colors</span>
+          <span class="color-palette" aria-label="Basic text colors">
+            <button type="button" class="color-swatch" data-color="#000000" style="background: #000000" aria-label="Black"></button>
+            <button type="button" class="color-swatch" data-color="#6c757d" style="background: #6c757d" aria-label="Gray"></button>
+            <button type="button" class="color-swatch" data-color="#dc3545" style="background: #dc3545" aria-label="Red"></button>
+            <button type="button" class="color-swatch" data-color="#fd7e14" style="background: #fd7e14" aria-label="Orange"></button>
+            <button type="button" class="color-swatch" data-color="#ffc107" style="background: #ffc107" aria-label="Yellow"></button>
+            <button type="button" class="color-swatch" data-color="#198754" style="background: #198754" aria-label="Green"></button>
+            <button type="button" class="color-swatch" data-color="#0d6efd" style="background: #0d6efd" aria-label="Blue"></button>
+            <button type="button" class="color-swatch" data-color="#6f42c1" style="background: #6f42c1" aria-label="Purple"></button>
+          </span>
+          <label for="text-color">Custom color</label>
+          <input type="color" id="text-color" value="#000000" title="Choose a custom text color" aria-label="Choose a custom text color">
+        </div>
+      </div>
+      <button type="button" data-command="unsetColor">Clear color</button>
+      <div class="toolbar-popup-container">
+        <button type="button" data-popup-toggle="heading-popup">Heading</button>
+        <div id="heading-popup" class="toolbar-popup" hidden>
+          <button type="button" class="heading-option" data-heading-level="1">Heading 1</button>
+          <button type="button" class="heading-option" data-heading-level="2">Heading 2</button>
+          <button type="button" class="heading-option" data-heading-level="3">Heading 3</button>
+          <button type="button" class="heading-option" data-heading-level="4">Heading 4</button>
+          <button type="button" class="heading-option" data-heading-level="5">Heading 5</button>
+          <button type="button" class="heading-option" data-heading-level="6">Heading 6</button>
+          <button type="button" class="heading-option" data-heading-paragraph="true">Paragraph</button>
+        </div>
+      </div>
+      <button type="button" data-command="toggleBulletList">List</button>
+      <button type="button" data-command="toggleOrderedList">Numbered list</button>
+      <button type="button" data-command="toggleBlockquote">Quote</button>
+      <button type="button" data-command="undo">Undo</button>
+      <button type="button" data-command="redo">Redo</button>
+    </div>
+    <div id="rich-text-editor" class="rich-text-editor" th:if="${richText}"
+         th:utext="${editorBody}" aria-label="Rich text content"></div>
+    <input th:if="${richText}" type="hidden" name="body" id="rich-text-body">
+    <textarea th:unless="${richText}" name="body" th:text="${block.body}"
+              aria-label="Markdown content"></textarea>
     <div class="actions">
       <button type="submit">Save draft</button>
       <a class="publish" href="/">Cancel</a>
     </div>
   </form>
 
-  <form method="post" action="/publish" class="actions">
+  <form method="post" action="/publish" class="actions" id="publish-form">
+    <input type="hidden" name="blockId" th:value="${block.id}">
+    <input type="hidden" name="body" id="publish-body">
     <button type="submit" class="publish">Publish draft</button>
     <a class="cancel" href="/">Back</a>
   </form>
+  <script>
+    document.querySelector('#publish-form').addEventListener('submit', () => {
+      const richTextBody = document.querySelector('#rich-text-body');
+      const markdownBody = document.querySelector('textarea[name="body"]');
+      document.querySelector('#publish-body').value = window.cmsRichTextEditor
+        ? window.cmsRichTextEditor.getHTML()
+        : (richTextBody ? richTextBody.value : markdownBody.value);
+    });
+  </script>
+  <script th:if="${richText}" src="/js/editor-popups.js"></script>
+  <script th:if="${richText}" type="module" src="/js/tiptap-rich-text.js"></script>
 </body>
 </html>

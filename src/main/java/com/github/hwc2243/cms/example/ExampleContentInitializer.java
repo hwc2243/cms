@@ -40,6 +40,15 @@ public class ExampleContentInitializer implements CommandLineRunner {
             null,
             null,
             null,
+            true),
+        new ContentBlockInput(
+            1,
+            ContentBlockBlockType.RICH_TEXT,
+            "WYSIWYG content",
+            "<p>This block uses a <strong>visual Tiptap editor</strong> and stores sanitized HTML.</p><ul><li>Bold and italic text</li><li>Lists and links</li></ul>",
+            null,
+            null,
+            null,
             true)));
 
     var page = contentManagementService.createDraft(request, "example");

@@ -1,0 +1,16 @@
+{
+  "name": "cms-editor-assets",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main/frontend/tiptap-rich-text.js --bundle --format=esm --target=es2020 --minify --outfile=target/generated-resources/static/js/tiptap-rich-text.js"
+  },
+  "dependencies": {
+    "@tiptap/core": "3.0.0",
+    "@tiptap/extension-color": "3.0.0",
+    "@tiptap/extension-text-style": "3.0.0",
+    "@tiptap/starter-kit": "3.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

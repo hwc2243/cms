@@ -28,9 +28,13 @@ class ContentRendererTest {
 
   @Test
   void sanitizesRichTextHtml() {
-    String html = renderer.richText("<p>Hello</p><img src=\"/image.png\" onerror=\"bad()\"><iframe src=\"evil\"></iframe>");
+    String html = renderer.richText(
+        "<p><span style=\"color: #ff0000; position: fixed\">Hello</span></p>"
+            + "<img src=\"/image.png\" onerror=\"bad()\"><iframe src=\"evil\"></iframe>");
 
-    assertTrue(html.contains("<p>Hello</p>"));
+    assertTrue(html.contains("<p><span style=\"color: #ff0000\">Hello</span></p>"));
+    assertTrue(html.contains("style=\"color: #ff0000\""));
+    assertFalse(html.contains("position"));
     assertTrue(html.contains("<img"));
     assertFalse(html.contains("onerror"));
     assertFalse(html.contains("iframe"));

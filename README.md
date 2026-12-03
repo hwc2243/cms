@@ -6,7 +6,7 @@ server-side Markdown rendering, and in-process Document Library integration.
 ## Run the standalone example
 
 The module includes a small H2-backed application that seeds and renders a
-published Markdown page.
+published page with both Markdown and rich-text blocks.
 
 ```bash
 cd cms
@@ -16,14 +16,25 @@ mvn spring-boot:run
 Open <http://localhost:8080/> to view the rendered page.
 
 Move the mouse over the rendered content to reveal the pencil icon. Select it
-to edit the Markdown source. **Save draft** stores the edit without changing
-the published page; **Publish draft** makes it live.
+to edit the block. Markdown blocks expose the Markdown source; rich-text blocks
+use a Tiptap visual editor. **Save draft** stores the edit without changing the
+published page; **Publish draft** makes it live.
+
+`RICH_TEXT` blocks store sanitized HTML in `contentBlock.body`. The example
+loads pinned Tiptap browser modules from `esm.sh`; applications embedding the
+CMS should bundle those modules with their own frontend build. Rich text is
+sanitized both before persistence and before server-side rendering.
 
 The executable artifact is also produced as:
 
 ```text
 target/cms-0.0.1-SNAPSHOT-exec.jar
 ```
+
+The CMS build bundles the pinned Tiptap dependencies into the JAR. Maven
+invokes npm during `generate-resources`, so a local build requires Node.js and
+npm in `PATH`. The resulting editor bundle is served from
+`/js/tiptap-rich-text.js`; it does not require browser access to a CDN.
 
 ## Use the module in a host application
 
