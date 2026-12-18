@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <service name="cms" package="com.github.hwc2243.cms">
-  <entity name="contentPage">
+  <entity name="page">
     <attribute name="slug" type="string" />
     <attribute name="title" type="string" />
     <attribute name="summary" type="string" />
@@ -20,25 +20,44 @@
     </finder>
   </entity>
 
-  <entity name="contentBlock">
+  <entity name="pageComponent">
     <attribute name="sortOrder" type="int" />
-    <attribute name="blockType" type="enum" enum-values="MARKDOWN,RICH_TEXT,HERO,IMAGE_BANNER,DOCUMENT_LIST,CALLOUT" />
+    <attribute name="blockType" type="enum" enum-values="MARKDOWN,RICH_TEXT,HERO,IMAGE_BANNER,DOCUMENT_LIST,CALLOUT,CARD_GRID,VIDEO" />
     <attribute name="heading" type="string" />
     <attribute name="body" type="string" />
-    <attribute name="primaryDocumentId" type="long" />
-    <attribute name="secondaryDocumentIds" type="string" />
+    <attribute name="primaryAssetId" type="long" />
+    <attribute name="secondaryAssetIds" type="string" />
     <attribute name="metadataJson" type="string" />
     <attribute name="visible" type="boolean" />
     <attribute name="contentState" type="enum" enum-values="DRAFT,PUBLISHED" />
 
     <related name="page"
-             entity="contentPage"
+             entity="page"
              relationship="many_to_one" />
 
     <finder>
       <finder-attribute name="page" />
       <finder-attribute name="contentState" />
       <finder-attribute name="sortOrder" />
+    </finder>
+  </entity>
+
+  <entity name="asset">
+    <attribute name="name" type="string" />
+    <attribute name="description" type="string" />
+    <attribute name="assetType" type="enum" enum-values="DOCUMENT,YOUTUBE_VIDEO" />
+    <attribute name="status" type="enum" enum-values="DRAFT,PUBLISHED,ARCHIVED" />
+    <attribute name="documentId" type="long" />
+    <attribute name="externalUrl" type="string" />
+    <attribute name="externalId" type="string" />
+    <attribute name="createdAt" type="datetime" />
+    <attribute name="updatedAt" type="datetime" />
+    <attribute name="createdBy" type="string" />
+    <attribute name="updatedBy" type="string" />
+
+    <finder>
+      <finder-attribute name="assetType" />
+      <finder-attribute name="status" />
     </finder>
   </entity>
 </service>

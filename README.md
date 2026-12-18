@@ -20,7 +20,7 @@ to edit the block. Markdown blocks expose the Markdown source; rich-text blocks
 use a Tiptap visual editor. **Save draft** stores the edit without changing the
 published page; **Publish draft** makes it live.
 
-`RICH_TEXT` blocks store sanitized HTML in `contentBlock.body`. Tiptap is
+`RICH_TEXT` components store sanitized HTML in `pageComponent.body`. Tiptap is
 bundled into the CMS JAR during the Maven build. Rich text is sanitized both
 before persistence and before server-side rendering.
 
@@ -48,9 +48,9 @@ ContentDraftRequest request = new ContentDraftRequest(
     "about",
     "About",
     "About this site",
-    List.of(new ContentBlockInput(
+    List.of(new PageComponentInput(
         0,
-        ContentBlockBlockType.MARKDOWN,
+        PageComponentBlockType.MARKDOWN,
         null,
         "# About\n\nThis is Markdown content.",
         null,
@@ -58,7 +58,7 @@ ContentDraftRequest request = new ContentDraftRequest(
         null,
         true)));
 
-ContentPageDTO page = contentManagementService.createDraft(request, actor);
+PageDTO page = contentManagementService.createDraft(request, actor);
 contentManagementService.publishPage(page.getId(), actor);
 ```
 
@@ -71,4 +71,5 @@ renderer output:
 
 The CMS uses the in-process `DocumentFileService` by default. Hosts can provide
 a `DocumentAssetUrlProvider` bean to control the public URL generated for a
-Document Library file.
+Document Library file. Page components reference CMS asset IDs, which can point
+to either a Document Library file or a validated YouTube asset.

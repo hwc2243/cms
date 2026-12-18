@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:cms="http://tigercraftsoftware.com/cms">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,7 +25,7 @@
 <body>
   <p class="message" th:if="${message}" th:text="${message}">Message</p>
   <header>
-    <h1 th:if="${#lists.isEmpty(page.blocks) or !page.blocks[0].html.startsWith('<h1>')}"
+    <h1 th:if="${#lists.isEmpty(page.components) or !page.components[0].html.startsWith('<h1>')}"
         th:text="${page.title}">CMS Example</h1>
     <p class="preview-banner" th:if="${draftPreview == true}">
       <span>Draft preview — these changes are not published.</span>
@@ -38,7 +38,7 @@
   </header>
 
   <main>
-    <section class="block" th:each="block : ${page.blocks}" th:if="${block.visible}">
+    <section class="block" th:each="block : ${page.components}" th:if="${block.visible}">
       <div class="block-toolbar">
         <a th:if="${draftPreview == true}" href="/" title="Cancel preview" aria-label="Cancel preview"><i class="bi bi-arrow-return-left" aria-hidden="true"></i></a>
         <a th:href="@{/edit(blockId=${block.id})}" title="Edit" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
@@ -57,7 +57,9 @@
       </div>
       <h2 th:if="${block.heading != null and !block.html.startsWith('<h1>')}"
           th:text="${block.heading}">Block heading</h2>
-      <div th:utext="${block.html}">
+      <cms:asset th:if="${block.primaryAsset != null}" id="${block.primaryAsset.id}" as="youtube"
+                 th:attr="title=${block.primaryAsset.name}" />
+      <div th:if="${block.primaryAsset == null}" th:utext="${block.html}">
         Rendered content
       </div>
     </section>

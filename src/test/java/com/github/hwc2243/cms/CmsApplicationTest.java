@@ -24,6 +24,8 @@ class CmsApplicationTest {
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("CMS Example")))
         .andExpect(content().string(containsString("This page is rendered from")))
-        .andExpect(content().string(containsString("<strong>Markdown</strong>")));
+        .andExpect(content().string(containsString("<strong>Markdown</strong>")))
+        .andExpect(content().string(containsString("27 Basic Movements")))
+        .andExpect(content().string(containsString("youtube-nocookie.com/embed/sXRoZ8epfzA")));
   }
 }

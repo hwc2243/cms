@@ -50,18 +50,18 @@ ContentDraftRequest request = new ContentDraftRequest(
     "About",
     "About this site",
     List.of(
-        new ContentBlockInput(
+        new PageComponentInput(
             0,
-            ContentBlockBlockType.MARKDOWN,
+            PageComponentBlockType.MARKDOWN,
             "About",
             "# About\n\nThis is Markdown content.",
             null,
             null,
             null,
             true),
-        new ContentBlockInput(
+        new PageComponentInput(
             1,
-            ContentBlockBlockType.RICH_TEXT,
+            PageComponentBlockType.RICH_TEXT,
             "Details",
             "<p><strong>Rich text</strong> content.</p>",
             null,
@@ -69,7 +69,7 @@ ContentDraftRequest request = new ContentDraftRequest(
             null,
             true)));
 
-ContentPageDTO page = contentManagementService.createDraft(request, actor);
+PageDTO page = contentManagementService.createDraft(request, actor);
 contentManagementService.publishPage(page.getId(), actor);
 ```
 
@@ -90,12 +90,12 @@ public String about(Model model) throws ServiceException {
 }
 ```
 
-The `RenderedContentPage` contains blocks with safe `html` output:
+The `RenderedPage` contains page components with safe `html` output:
 
 ```html
-<article th:each="block : ${page.blocks}" th:if="${block.visible}">
-  <h2 th:if="${block.heading}" th:text="${block.heading}"></h2>
-  <div th:utext="${block.html}"></div>
+<article th:each="component : ${page.components}" th:if="${component.visible}">
+  <h2 th:if="${component.heading}" th:text="${component.heading}"></h2>
+  <div th:utext="${component.html}"></div>
 </article>
 ```
 
@@ -103,7 +103,7 @@ If a host renders DTOs directly, use the CMS renderer bean and never emit raw
 author input through `th:utext`:
 
 ```html
-<div th:utext="${@contentRenderer.markdown(block.body)}"></div>
+<div th:utext="${@contentRenderer.markdown(component.source)}"></div>
 ```
 
 ## Tiptap assets
@@ -118,7 +118,39 @@ The CMS module does not require a JavaScript framework in the host application.
 
 ## Document Library references
 
-CMS blocks store Document Library IDs, not binary data. Configure a
-`DocumentAssetUrlProvider` when the host needs custom public asset URLs. The
-CMS calls the Document Library service layer directly when both modules run in
-the same application.
+Page components store CMS asset IDs, not provider-specific IDs. Configure a
+`DocumentAssetUrlProvider` when the host needs custom public Document Library
+URLs. The CMS calls the Document Library service layer directly when both
+modules run in the same application.
+
+## Page components and Thymeleaf assets
+
+Use the generated `PageDTO`/`PageComponentDTO` as the editorial Page API. Build
+admin forms around component types rather than exposing
+`metadataJson` as a free-form editor. A reference home page can be composed as:
+
+```text
+HERO -> CARD_GRID -> CALLOUT
+```
+
+with `RICH_TEXT`, `IMAGE_BANNER`, `DOCUMENT_LIST`, and `VIDEO` available for
+other pages. The host supplies the site shell and CSS; the CMS supplies the
+ordered, sanitized component view model.
+
+The CMS Thymeleaf dialect provides a reusable CMS asset boundary for
+Document Library files and external assets such as YouTube videos:
+
+```html
+<cms:asset id="${imageId}" as="image" alt="RallyMaster screenshot" />
+<cms:asset id="${pdfId}" as="download" label="Download the guide" />
+<cms:asset id="${videoId}" as="youtube" title="RallyMaster overview" />
+```
+
+The asset ID refers to a CMS asset record, not necessarily a Document Library
+ID. The record resolves through the appropriate provider and emits only the
+safe element appropriate to the requested mode. A stand-alone Thymeleaf page
+can use the same asset service without creating a CMS Page.
+
+The first implementation should use fixed asset IDs. Future tag-based lookup
+should be represented by an explicit, constrained asset slot and previewed by
+the editor; templates should never execute arbitrary asset searches.

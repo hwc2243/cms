@@ -6,6 +6,6 @@ public record ContentDraftRequest(
     String slug,
     String title,
     String summary,
-    List<ContentBlockInput> blocks
+    List<PageComponentInput> components
 ) {
 }

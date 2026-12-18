@@ -1,9 +1,9 @@
 package com.github.hwc2243.cms.example;
 
-import com.github.hwc2243.cms.dto.ContentBlockDTO;
-import com.github.hwc2243.cms.model.ContentBlockBlockType;
-import com.github.hwc2243.cms.model.ContentBlockContentState;
-import com.github.hwc2243.cms.service.ContentBlockService;
+import com.github.hwc2243.cms.dto.PageComponentDTO;
+import com.github.hwc2243.cms.model.PageComponentBlockType;
+import com.github.hwc2243.cms.model.PageComponentContentState;
+import com.github.hwc2243.cms.service.PageComponentService;
 import com.github.hwc2243.cms.service.ContentManagementService;
 import com.github.hwc2243.cms.service.ContentRenderer;
 import com.github.hwc2243.cms.service.ServiceException;
@@ -17,12 +17,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class ExampleContentEditorController {
 
-  private final ContentBlockService blockService;
+  private final PageComponentService blockService;
   private final ContentManagementService contentManagementService;
   private final ContentRenderer contentRenderer;
 
   public ExampleContentEditorController(
-      ContentBlockService blockService,
+      PageComponentService blockService,
       ContentManagementService contentManagementService,
       ContentRenderer contentRenderer) {
     this.blockService = blockService;
@@ -42,24 +42,24 @@ public class ExampleContentEditorController {
   }
 
   private void saveDraftContent(Long blockId, String body) throws ServiceException {
-    ContentBlockDTO block = blockService.get(blockId);
+    PageComponentDTO block = blockService.get(blockId);
     if (block == null) {
       throw new IllegalArgumentException("Example block not found: " + blockId);
     }
-    ContentBlockDTO draft = block;
-    if (block.getContentState() == ContentBlockContentState.PUBLISHED) {
-      draft = new ContentBlockDTO();
+    PageComponentDTO draft = block;
+    if (block.getContentState() == PageComponentContentState.PUBLISHED) {
+      draft = new PageComponentDTO();
       draft.setPageId(block.getPageId());
       draft.setSortOrder(block.getSortOrder());
       draft.setBlockType(block.getBlockType());
       draft.setHeading(block.getHeading());
-      draft.setPrimaryDocumentId(block.getPrimaryDocumentId());
-      draft.setSecondaryDocumentIds(block.getSecondaryDocumentIds());
+      draft.setPrimaryAssetId(block.getPrimaryAssetId());
+      draft.setSecondaryAssetIds(block.getSecondaryAssetIds());
       draft.setMetadataJson(block.getMetadataJson());
       draft.setVisible(block.getVisible());
-      draft.setContentState(ContentBlockContentState.DRAFT);
+      draft.setContentState(PageComponentContentState.DRAFT);
     }
-    draft.setBody(draft.getBlockType() == ContentBlockBlockType.RICH_TEXT
+    draft.setBody(draft.getBlockType() == PageComponentBlockType.RICH_TEXT
         ? contentRenderer.richText(body)
         : body);
     if (draft.getId() == null) {
@@ -91,8 +91,8 @@ public class ExampleContentEditorController {
   public String deleteDraft(
       @RequestParam("draftId") Long draftId,
       RedirectAttributes attributes) throws ServiceException {
-    ContentBlockDTO draft = blockService.get(draftId);
-    if (draft != null && draft.getContentState() == ContentBlockContentState.DRAFT) {
+    PageComponentDTO draft = blockService.get(draftId);
+    if (draft != null && draft.getContentState() == PageComponentContentState.DRAFT) {
       blockService.delete(draftId);
       attributes.addFlashAttribute("message", "Draft deleted.");
     } else {
