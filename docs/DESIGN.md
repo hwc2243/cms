@@ -9,6 +9,19 @@ database configuration, URL composition, and deployment.
 
 The module must not import `usma` classes or assume a host package.
 
+## Multitenancy
+
+ServiceBuilder is configured with `multitenant="true"` and an
+`organizationId` `long` tenant discriminator. Page, page-component, and asset
+records are tenant-scoped, and generated finders/services enforce the current
+discriminator.
+
+The host application supplies the `TenantDiscriminator` bean. The standalone
+demo uses `DefaultTenantDiscriminator`, which always returns organization ID
+`0L`. A host with real organizations should replace that bean with an
+authenticated request or session-backed implementation; it must never trust a
+tenant ID supplied by an editor form.
+
 ## ServiceBuilder model
 
 CMS persistence is defined in:

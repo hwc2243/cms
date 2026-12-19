@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<service name="cms" package="com.github.hwc2243.cms">
-  <entity name="page">
+<service name="cms" package="com.github.hwc2243.cms" multitenant="true">
+  <tenant-discriminator name="organizationId" type="long" />
+
+  <entity name="page" multitenant="true">
     <attribute name="slug" type="string" />
     <attribute name="title" type="string" />
     <attribute name="summary" type="string" />
@@ -20,7 +22,7 @@
     </finder>
   </entity>
 
-  <entity name="pageComponent">
+  <entity name="pageComponent" multitenant="true">
     <attribute name="sortOrder" type="int" />
     <attribute name="blockType" type="enum" enum-values="MARKDOWN,RICH_TEXT,HERO,IMAGE_BANNER,DOCUMENT_LIST,CALLOUT,CARD_GRID,VIDEO" />
     <attribute name="heading" type="string" />
@@ -42,7 +44,7 @@
     </finder>
   </entity>
 
-  <entity name="asset">
+  <entity name="asset" multitenant="true">
     <attribute name="name" type="string" />
     <attribute name="description" type="string" />
     <attribute name="assetType" type="enum" enum-values="DOCUMENT,YOUTUBE_VIDEO" />

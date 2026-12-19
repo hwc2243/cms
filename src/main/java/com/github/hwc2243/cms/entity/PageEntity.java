@@ -42,6 +42,7 @@ public class PageEntity
         this.updatedAt = builder.updatedAt;
         this.createdBy = builder.createdBy;
         this.updatedBy = builder.updatedBy;
+        this.organizationId = builder.organizationId;
     }
 
     public static class Builder {
@@ -56,6 +57,7 @@ public class PageEntity
         private LocalDateTime updatedAt = null;
         private String createdBy = null;
         private String updatedBy = null;
+        private Long organizationId = null;
 
         public Builder slug(String slug) {
             this.slug = slug;
@@ -104,6 +106,11 @@ public class PageEntity
 
         public Builder updatedBy(String updatedBy) {
             this.updatedBy = updatedBy;
+            return this;
+        }
+
+        public Builder organizationId(Long organizationId) {
+            this.organizationId = organizationId;
             return this;
         }
 

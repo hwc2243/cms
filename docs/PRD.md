@@ -23,6 +23,8 @@ Thymeleaf views. Binary assets remain owned by the existing Document Library.
   CMS pages and stand-alone Thymeleaf templates.
 - Let editors manage external assets such as YouTube videos as database-backed
   CMS assets, without requiring a code release for metadata or URL changes.
+- Scope pages, components, and CMS assets by organization through the
+  ServiceBuilder tenant discriminator.
 
 ## Non-goals
 

@@ -4,9 +4,11 @@ import com.github.hwc2243.cms.dto.base.BasePageDTO;
 import com.github.hwc2243.cms.dto.PageDTO;
 import com.github.hwc2243.cms.entity.base.BasePageEntity;
 import com.github.hwc2243.cms.entity.PageEntity;
+import com.github.hwc2243.cms.model.base.Multitenant;
 import com.github.hwc2243.cms.model.PageStatus;
 import com.github.hwc2243.cms.persistence.base.BasePagePersistence;
 import com.github.hwc2243.cms.persistence.PagePersistence;
+import com.github.hwc2243.cms.service.base.MultitenantServiceImpl;
 import com.github.hwc2243.cms.service.event.CrudOperation;
 import com.github.hwc2243.cms.service.event.EntityCrudEvent;
 import com.github.hwc2243.cms.service.event.ServiceEvent;
@@ -19,7 +21,8 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
-public abstract class BasePageServiceImpl<D extends PageDTO, E extends PageEntity, ID>
+public abstract class BasePageServiceImpl<D extends PageDTO & Multitenant, E extends PageEntity & Multitenant, ID>
+  extends MultitenantServiceImpl
   implements BasePageService<D, ID> {
 
   @Autowired
@@ -36,6 +39,10 @@ public abstract class BasePageServiceImpl<D extends PageDTO, E extends PageEntit
   @Transactional
   public D create (D dto) throws ServiceException
   {
+    if (!hasAccess(dto)) {
+      throw new ServiceException("Access denied for creating page");
+    }
+    
     E entity = toEntity(dto);
     E saved = basePagePersistence.save(entity);
     D savedDto = toDto(saved);
@@ -48,6 +55,12 @@ public abstract class BasePageServiceImpl<D extends PageDTO, E extends PageEntit
   public void delete (ID id) throws ServiceException
   {
     D deletedDto = serviceEventBus == null ? null : get(id);
+    try {
+      get(id);
+    } catch (ServiceException ex) {
+      throw new ServiceException("Access denied for deleting page with id = " + id);
+    }
+    
     basePagePersistence.deleteById(id);
     if (deletedDto != null) {
       publishCrudEvent(CrudOperation.DELETED, deletedDto);
@@ -57,20 +70,20 @@ public abstract class BasePageServiceImpl<D extends PageDTO, E extends PageEntit
   @Override
   public List<D> findAll () throws ServiceException
   {
-    List<E> entities = basePagePersistence.findAll();
+    List<E> entities = basePagePersistence.findByOrganizationId(tenantDiscriminator.getOrganizationId());
     return toDtos(entities);
   }
 
   @Override
   public D fetchBySlug (String slug)
   {
-	return toDto(basePagePersistence.findFirstBySlug(slug));
+	return toDto(basePagePersistence.findFirstByOrganizationIdAndSlug(tenantDiscriminator.getOrganizationId(),slug));
   }
 
   @Override
   public List<D> findByStatus (PageStatus status)
   {
-	return toDtos(basePagePersistence.findByStatus(status));
+	return toDtos(basePagePersistence.findByOrganizationIdAndStatus(tenantDiscriminator.getOrganizationId(),status));
   }
 
 
@@ -79,6 +92,11 @@ public abstract class BasePageServiceImpl<D extends PageDTO, E extends PageEntit
   {
     Optional<E> optional = basePagePersistence.findById(id);
 
+    if (optional.isPresent()) {
+      if (!hasAccess(optional.get())) {
+		throw new ServiceException("Access denied for page with id = " + id);
+	  }
+	}
     return optional.isEmpty() ? null : toDto(optional.get());
   }
 
@@ -87,6 +105,9 @@ public abstract class BasePageServiceImpl<D extends PageDTO, E extends PageEntit
   @Transactional
   public D update (D dto) throws ServiceException
   {
+    if (!hasAccess(dto)) {
+      throw new ServiceException("Access denied for updating page with id = " + dto.getId());
+    }
     E entity = toEntity(dto);
     E saved = basePagePersistence.save(entity);
     D savedDto = toDto(saved);

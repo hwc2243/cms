@@ -168,6 +168,8 @@
 				</executions>
 				<configuration>
 					<buildType>server</buildType>
+					<!-- Generated ServiceBuilder sources are derived; keep them synchronized with service.xml. -->
+					<replace>true</replace>
 				</configuration>
 			</plugin>
 			<plugin>

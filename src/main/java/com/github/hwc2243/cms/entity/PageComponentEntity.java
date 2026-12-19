@@ -36,6 +36,7 @@ public class PageComponentEntity
         this.metadataJson = builder.metadataJson;
         this.visible = builder.visible;
         this.contentState = builder.contentState;
+        this.organizationId = builder.organizationId;
     }
 
     public static class Builder {
@@ -49,6 +50,7 @@ public class PageComponentEntity
         private String metadataJson = null;
         private Boolean visible = null;
         private PageComponentContentState contentState = null;
+        private Long organizationId = null;
 
         public Builder sortOrder(Integer sortOrder) {
             this.sortOrder = sortOrder;
@@ -92,6 +94,11 @@ public class PageComponentEntity
 
         public Builder contentState(PageComponentContentState contentState) {
             this.contentState = contentState;
+            return this;
+        }
+
+        public Builder organizationId(Long organizationId) {
+            this.organizationId = organizationId;
             return this;
         }
 

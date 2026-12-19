@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${newPage ? 'New page' : 'Edit · ' + page.title}">Edit page</title>
+  <style>
+    body { background: #f7f8fb; font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 72rem; padding: 0 1rem; }
+    .panel { background: white; border: 1px solid #ddd; border-radius: .5rem; margin: 1rem 0; padding: 1rem; }
+    label { display: block; font-weight: 650; margin-top: .7rem; }
+    input, textarea, select { box-sizing: border-box; font: inherit; margin-top: .25rem; padding: .55rem; width: 100%; }
+    textarea { min-height: 8rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+    a, button { border: 0; border-radius: .3rem; cursor: pointer; display: inline-block; padding: .6rem .85rem; text-decoration: none; }
+    .primary { background: #4656c8; color: white; }
+    .publish { background: #287b42; color: white; }
+    .danger { background: #a52b2b; color: white; }
+    .muted { color: #666; }
+    .error { color: #a52b2b; font-weight: 650; }
+    .component-actions { display: flex; gap: .4rem; margin-top: .8rem; }
+    .component-actions button { background: #eef0f7; color: #28304d; padding: .4rem .6rem; }
+    .component-actions button.remove-component { color: #a52b2b; }
+    .status { min-height: 1.5rem; }
+  </style>
+</head>
+<body>
+  <header class="actions">
+    <h1 style="margin-right:auto" th:text="${newPage ? 'New page' : 'Edit page'}">Edit page</h1>
+    <a href="/admin/pages">All pages</a>
+    <a href="/admin/assets">Assets</a>
+    <a href="/">View site</a>
+  </header>
+  <p class="error status" th:if="${error}" th:text="${error}">Validation error</p>
+  <p class="muted status" th:if="${message}" th:text="${message}">Message</p>
+  <p class="muted status" id="editor-status" aria-live="polite"></p>
+
+  <form id="page-editor" th:action="${newPage ? '/admin/pages' : '/admin/pages/' + page.id + '/draft'}" method="post">
+    <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <section class="panel">
+      <h2>Page metadata</h2>
+      <label>Slug
+        <input name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+               title="Use lowercase letters, numbers, and hyphens only, for example: page-2"
+               aria-describedby="slug-help" th:value="${page.slug}">
+      </label>
+      <small id="slug-help" class="muted">Use lowercase letters, numbers, and hyphens only, for example <code>page-2</code>.</small>
+      <label>Title <input name="title" required th:value="${page.title}"></label>
+      <label>Summary <textarea name="summary" th:text="${page.summary}"></textarea></label>
+    </section>
+
+    <div id="components">
+    <section class="panel" th:each="component, state : ${components}">
+      <h2 th:text="${'Component ' + (state.index + 1)}">Component 1</h2>
+      <label>Type
+        <select name="componentType">
+          <option th:each="type : ${T(com.github.hwc2243.cms.model.PageComponentBlockType).values()}"
+                  th:value="${type}" th:text="${type}" th:selected="${type == component.blockType}">RICH_TEXT</option>
+        </select>
+      </label>
+      <label>Heading <input name="heading" th:value="${component.heading}"></label>
+      <label>Body <textarea name="body" th:text="${component.body}"></textarea></label>
+      <label>Primary CMS asset
+        <select name="primaryAssetId">
+          <option value="">No asset</option>
+          <option th:each="asset : ${assets}" th:value="${asset.id}" th:text="${asset.name + ' (' + asset.assetType + ')'}"
+                  th:selected="${asset.id == component.primaryAssetId}">Asset</option>
+        </select>
+      </label>
+      <div class="component-actions">
+        <button type="button" class="move-up" aria-label="Move component up">↑ Move up</button>
+        <button type="button" class="move-down" aria-label="Move component down">↓ Move down</button>
+        <button type="button" class="remove-component" aria-label="Remove component">Remove</button>
+      </div>
+    </section>
+    </div>
+
+    <select id="component-type-options" hidden>
+      <option th:each="type : ${T(com.github.hwc2243.cms.model.PageComponentBlockType).values()}"
+              th:value="${type}" th:text="${type}">RICH_TEXT</option>
+    </select>
+    <select id="asset-options" hidden>
+      <option value="">No asset</option>
+      <option th:each="asset : ${assets}" th:value="${asset.id}"
+              th:text="${asset.name + ' (' + asset.assetType + ')'}">Asset</option>
+    </select>
+    <button type="button" id="add-component">Add component</button>
+
+    <div class="actions">
+      <button class="primary" type="submit">Save draft</button>
+      <a href="/admin/pages" onclick="return confirmCancel();">Cancel</a>
+      <a th:if="${!newPage}" th:href="@{/admin/pages/{id}/preview(id=${page.id})}">Preview</a>
+    </div>
+  </form>
+
+  <div class="actions" th:if="${!newPage}">
+    <form th:action="@{/admin/pages/{id}/publish(id=${page.id})}" method="post">
+      <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <button class="publish">Publish</button>
+    </form>
+    <form th:action="@{/admin/pages/{id}/archive(id=${page.id})}" method="post">
+      <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <button class="danger">Archive</button>
+    </form>
+  </div>
+  <script>
+    const editor = document.querySelector('#page-editor');
+    const components = document.querySelector('#components');
+    const status = document.querySelector('#editor-status');
+    let dirty = false;
+
+    function markDirty() {
+      dirty = true;
+      status.textContent = 'Unsaved changes';
+    }
+
+    function updateComponentLabels() {
+      components.querySelectorAll('.panel').forEach((panel, index) => {
+        panel.querySelector('h2').textContent = `Component ${index + 1}`;
+        panel.querySelector('.move-up').disabled = index === 0;
+        panel.querySelector('.move-down').disabled = index === components.querySelectorAll('.panel').length - 1;
+      });
+    }
+
+    function confirmCancel() {
+      return !dirty || confirm('Cancel editing this page? Unsaved changes will be lost.');
+    }
+
+    editor.addEventListener('input', markDirty);
+    editor.addEventListener('change', markDirty);
+    editor.addEventListener('submit', () => { dirty = false; });
+    window.addEventListener('beforeunload', (event) => {
+      if (dirty) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    });
+
+    components.addEventListener('click', (event) => {
+      const panel = event.target.closest('.panel');
+      if (!panel) return;
+      if (event.target.closest('.remove-component')) {
+        panel.remove();
+        markDirty();
+        updateComponentLabels();
+      } else if (event.target.closest('.move-up') && panel.previousElementSibling) {
+        components.insertBefore(panel, panel.previousElementSibling);
+        markDirty();
+        updateComponentLabels();
+      } else if (event.target.closest('.move-down') && panel.nextElementSibling) {
+        components.insertBefore(panel.nextElementSibling, panel);
+        markDirty();
+        updateComponentLabels();
+      }
+    });
+
+    document.querySelector('#add-component').addEventListener('click', () => {
+      const panel = document.createElement('section');
+      panel.className = 'panel';
+      panel.innerHTML = `
+        <h2>Component</h2>
+        <label>Type <select name="componentType">${document.querySelector('#component-type-options').innerHTML}</select></label>
+        <label>Heading <input name="heading"></label>
+        <label>Body <textarea name="body"></textarea></label>
+        <label>Primary CMS asset
+          <select name="primaryAssetId">${document.querySelector('#asset-options').innerHTML}</select>
+        </label>
+        <div class="component-actions">
+          <button type="button" class="move-up" aria-label="Move component up">↑ Move up</button>
+          <button type="button" class="move-down" aria-label="Move component down">↓ Move down</button>
+          <button type="button" class="remove-component" aria-label="Remove component">Remove</button>
+        </div>`;
+      components.appendChild(panel);
+      markDirty();
+      updateComponentLabels();
+    });
+
+    updateComponentLabels();
+  </script>
+</body>
+</html>

@@ -9,7 +9,7 @@ import java.util.Objects;
 import java.util.Set;
 
 public interface BasePageComponent<PAGE>
- extends Serializable
+ extends Multitenant, Serializable
 { 
   public Long getId ();
   public void setId (Long id);
@@ -49,6 +49,10 @@ public interface BasePageComponent<PAGE>
 
   public PageComponentContentState getContentState ();
   public void setContentState (PageComponentContentState contentState);
+  
+
+  public Long getOrganizationId ();
+  public void setOrganizationId (Long organizationId);
   
 
   public PAGE getPage ();

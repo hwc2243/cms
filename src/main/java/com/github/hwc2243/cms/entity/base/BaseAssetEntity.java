@@ -5,6 +5,7 @@ import com.github.hwc2243.cms.model.Asset;
 import com.github.hwc2243.cms.model.AssetAssetType;
 import com.github.hwc2243.cms.model.AssetStatus;
 import com.github.hwc2243.cms.model.base.BaseAsset;
+import com.github.hwc2243.cms.model.base.Multitenant;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -33,7 +34,7 @@ import java.util.Set;
 
 @MappedSuperclass
 public abstract class BaseAssetEntity extends AbstractBaseEntity
-    implements BaseAsset, Serializable
+    implements BaseAsset, Multitenant, Serializable
 {
   @Id
   @Column
@@ -74,6 +75,9 @@ public abstract class BaseAssetEntity extends AbstractBaseEntity
   
   @Column
   protected String updatedBy = null;
+  
+  @Column
+  protected Long organizationId = null;
   
 
   
@@ -209,6 +213,17 @@ public abstract class BaseAssetEntity extends AbstractBaseEntity
   public void setUpdatedBy (String updatedBy)
   {
     this.updatedBy = updatedBy;
+  }
+  
+
+  public Long getOrganizationId ()
+  {
+    return this.organizationId;
+  }
+  
+  public void setOrganizationId (Long organizationId)
+  {
+    this.organizationId = organizationId;
   }
   
 

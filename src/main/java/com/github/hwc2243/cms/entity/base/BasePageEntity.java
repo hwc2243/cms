@@ -2,6 +2,7 @@ package com.github.hwc2243.cms.entity.base;
 
 
 import com.github.hwc2243.cms.model.base.BasePage;
+import com.github.hwc2243.cms.model.base.Multitenant;
 import com.github.hwc2243.cms.model.Page;
 import com.github.hwc2243.cms.model.PageStatus;
 import jakarta.persistence.CascadeType;
@@ -32,7 +33,7 @@ import java.util.Set;
 
 @MappedSuperclass
 public abstract class BasePageEntity extends AbstractBaseEntity
-    implements BasePage, Serializable
+    implements BasePage, Multitenant, Serializable
 {
   @Id
   @Column
@@ -69,6 +70,9 @@ public abstract class BasePageEntity extends AbstractBaseEntity
   
   @Column
   protected String updatedBy = null;
+  
+  @Column
+  protected Long organizationId = null;
   
 
   
@@ -194,6 +198,17 @@ public abstract class BasePageEntity extends AbstractBaseEntity
   public void setUpdatedBy (String updatedBy)
   {
     this.updatedBy = updatedBy;
+  }
+  
+
+  public Long getOrganizationId ()
+  {
+    return this.organizationId;
+  }
+  
+  public void setOrganizationId (Long organizationId)
+  {
+    this.organizationId = organizationId;
   }
   
 

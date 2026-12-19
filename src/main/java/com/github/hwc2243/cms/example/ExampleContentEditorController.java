@@ -50,6 +50,7 @@ public class ExampleContentEditorController {
     if (block.getContentState() == PageComponentContentState.PUBLISHED) {
       draft = new PageComponentDTO();
       draft.setPageId(block.getPageId());
+      draft.setOrganizationId(block.getOrganizationId());
       draft.setSortOrder(block.getSortOrder());
       draft.setBlockType(block.getBlockType());
       draft.setHeading(block.getHeading());

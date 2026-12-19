@@ -151,6 +151,12 @@ ID. The record resolves through the appropriate provider and emits only the
 safe element appropriate to the requested mode. A stand-alone Thymeleaf page
 can use the same asset service without creating a CMS Page.
 
+The demonstration admin asset library is available at `/admin/assets`. It can
+create validated YouTube assets and wrap files selected from the Document
+Library as CMS assets. Page editing uses the resulting CMS asset list rather
+than requiring editors to enter provider-specific IDs. Production hosts should
+secure the route and can replace the example picker with a richer library UI.
+
 The first implementation should use fixed asset IDs. Future tag-based lookup
 should be represented by an explicit, constrained asset slot and previewed by
 the editor; templates should never execute arbitrary asset searches.

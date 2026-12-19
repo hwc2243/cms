@@ -30,16 +30,19 @@ public class ContentManagementService {
   private final PageComponentService blockService;
   private final CmsAssetService assetService;
   private final ContentRenderer contentRenderer;
+  private final TenantDiscriminator tenantDiscriminator;
 
   public ContentManagementService(
       PageService pageService,
       PageComponentService blockService,
       CmsAssetService assetService,
-      ContentRenderer contentRenderer) {
+      ContentRenderer contentRenderer,
+      TenantDiscriminator tenantDiscriminator) {
     this.pageService = pageService;
     this.blockService = blockService;
     this.assetService = assetService;
     this.contentRenderer = contentRenderer;
+    this.tenantDiscriminator = tenantDiscriminator;
   }
 
   @Transactional
@@ -53,6 +56,7 @@ public class ContentManagementService {
     validateAssets(request.components());
     LocalDateTime now = LocalDateTime.now();
     PageDTO page = pageFromRequest(request);
+    page.setOrganizationId(tenantDiscriminator.getOrganizationId());
     page.setStatus(PageStatus.DRAFT);
     page.setVersion(1);
     page.setCreatedAt(now);
@@ -76,6 +80,7 @@ public class ContentManagementService {
 
     validateAssets(request.components());
     page.setSlug(request.slug());
+    page.setOrganizationId(tenantDiscriminator.getOrganizationId());
     page.setTitle(request.title());
     page.setSummary(request.summary());
     page.setUpdatedAt(LocalDateTime.now());
@@ -153,6 +158,7 @@ public class ContentManagementService {
       PageComponentInput input = blocks.get(index);
       PageComponentDTO block = new PageComponentDTO();
       block.setPageId(pageId);
+      block.setOrganizationId(tenantDiscriminator.getOrganizationId());
       block.setSortOrder(input.sortOrder() == null ? index : input.sortOrder());
       block.setBlockType(input.blockType());
       block.setHeading(input.heading());
@@ -170,6 +176,7 @@ public class ContentManagementService {
       throws ServiceException {
     PageComponentDTO block = new PageComponentDTO();
     block.setPageId(source.getPageId());
+    block.setOrganizationId(tenantDiscriminator.getOrganizationId());
     block.setSortOrder(source.getSortOrder());
     block.setBlockType(source.getBlockType());
     block.setHeading(source.getHeading());

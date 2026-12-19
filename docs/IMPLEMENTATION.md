@@ -13,6 +13,13 @@ technical design. The module must not depend on `usma` application classes.
 - Confirm generated packages and host extension points.
 - Generate `Page`/`PageComponent` DTOs and services from those names; do not
   introduce a compatibility layer for the pre-release names.
+- Enable ServiceBuilder multitenancy with the `organizationId` discriminator
+  and regenerate all CMS sources. Verify that generated finders and services
+  enforce tenant scope.
+- Mark each tenant-owned entity with `multitenant="true"`. The Maven plugin is
+  configured with `replace=true` so existing derived sources are refreshed when
+  `service.xml` changes; do not use ServiceBuilder's destructive `clean` option
+  against this source tree because it also removes handwritten extensions.
 
 Generated entities and services are the persistence API. Do not create parallel
 hand-written JPA entities for the same data.

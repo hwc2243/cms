@@ -6,8 +6,10 @@ import com.github.hwc2243.cms.entity.AssetEntity;
 import com.github.hwc2243.cms.entity.base.BaseAssetEntity;
 import com.github.hwc2243.cms.model.AssetAssetType;
 import com.github.hwc2243.cms.model.AssetStatus;
+import com.github.hwc2243.cms.model.base.Multitenant;
 import com.github.hwc2243.cms.persistence.AssetPersistence;
 import com.github.hwc2243.cms.persistence.base.BaseAssetPersistence;
+import com.github.hwc2243.cms.service.base.MultitenantServiceImpl;
 import com.github.hwc2243.cms.service.event.CrudOperation;
 import com.github.hwc2243.cms.service.event.EntityCrudEvent;
 import com.github.hwc2243.cms.service.event.ServiceEvent;
@@ -20,7 +22,8 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
-public abstract class BaseAssetServiceImpl<D extends AssetDTO, E extends AssetEntity, ID>
+public abstract class BaseAssetServiceImpl<D extends AssetDTO & Multitenant, E extends AssetEntity & Multitenant, ID>
+  extends MultitenantServiceImpl
   implements BaseAssetService<D, ID> {
 
   @Autowired
@@ -37,6 +40,10 @@ public abstract class BaseAssetServiceImpl<D extends AssetDTO, E extends AssetEn
   @Transactional
   public D create (D dto) throws ServiceException
   {
+    if (!hasAccess(dto)) {
+      throw new ServiceException("Access denied for creating asset");
+    }
+    
     E entity = toEntity(dto);
     E saved = baseAssetPersistence.save(entity);
     D savedDto = toDto(saved);
@@ -49,6 +56,12 @@ public abstract class BaseAssetServiceImpl<D extends AssetDTO, E extends AssetEn
   public void delete (ID id) throws ServiceException
   {
     D deletedDto = serviceEventBus == null ? null : get(id);
+    try {
+      get(id);
+    } catch (ServiceException ex) {
+      throw new ServiceException("Access denied for deleting asset with id = " + id);
+    }
+    
     baseAssetPersistence.deleteById(id);
     if (deletedDto != null) {
       publishCrudEvent(CrudOperation.DELETED, deletedDto);
@@ -58,14 +71,14 @@ public abstract class BaseAssetServiceImpl<D extends AssetDTO, E extends AssetEn
   @Override
   public List<D> findAll () throws ServiceException
   {
-    List<E> entities = baseAssetPersistence.findAll();
+    List<E> entities = baseAssetPersistence.findByOrganizationId(tenantDiscriminator.getOrganizationId());
     return toDtos(entities);
   }
 
   @Override
   public List<D> findByAssetTypeAndStatus (AssetAssetType assetType, AssetStatus status)
   {
-	return toDtos(baseAssetPersistence.findByAssetTypeAndStatus(assetType, status));
+	return toDtos(baseAssetPersistence.findByOrganizationIdAndAssetTypeAndStatus(tenantDiscriminator.getOrganizationId(),assetType, status));
   }
 
 
@@ -74,6 +87,11 @@ public abstract class BaseAssetServiceImpl<D extends AssetDTO, E extends AssetEn
   {
     Optional<E> optional = baseAssetPersistence.findById(id);
 
+    if (optional.isPresent()) {
+      if (!hasAccess(optional.get())) {
+		throw new ServiceException("Access denied for asset with id = " + id);
+	  }
+	}
     return optional.isEmpty() ? null : toDto(optional.get());
   }
 
@@ -82,6 +100,9 @@ public abstract class BaseAssetServiceImpl<D extends AssetDTO, E extends AssetEn
   @Transactional
   public D update (D dto) throws ServiceException
   {
+    if (!hasAccess(dto)) {
+      throw new ServiceException("Access denied for updating asset with id = " + dto.getId());
+    }
     E entity = toEntity(dto);
     E saved = baseAssetPersistence.save(entity);
     D savedDto = toDto(saved);

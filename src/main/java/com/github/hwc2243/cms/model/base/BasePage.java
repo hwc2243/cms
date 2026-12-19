@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 
 public interface BasePage
- extends Serializable
+ extends Multitenant, Serializable
 { 
   public Long getId ();
   public void setId (Long id);
@@ -52,6 +52,10 @@ public interface BasePage
 
   public String getUpdatedBy ();
   public void setUpdatedBy (String updatedBy);
+  
+
+  public Long getOrganizationId ();
+  public void setOrganizationId (Long organizationId);
   
 
 }

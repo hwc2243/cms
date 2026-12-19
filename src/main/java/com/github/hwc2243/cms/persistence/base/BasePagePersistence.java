@@ -12,12 +12,13 @@ import org.springframework.data.repository.NoRepositoryBean;
 @NoRepositoryBean
 public interface BasePagePersistence<E extends PageEntity, ID> extends JpaRepository<E, ID>
 {
+    public List<E> findByOrganizationId(Long organizationId);
 
 
-    public E findFirstBySlug(String slug);
+    public E findFirstByOrganizationIdAndSlug(Long organizationId, String slug);
 
 
-    public List<E> findByStatus(PageStatus status);
+    public List<E> findByOrganizationIdAndStatus(Long organizationId, PageStatus status);
 
 
 }

@@ -29,14 +29,17 @@ public class CmsAssetService {
   private final AssetService assetService;
   private final DocumentFileService documentFileService;
   private final DocumentAssetUrlProvider documentUrlProvider;
+  private final TenantDiscriminator tenantDiscriminator;
 
   public CmsAssetService(
       AssetService assetService,
       DocumentFileService documentFileService,
-      ObjectProvider<DocumentAssetUrlProvider> documentUrlProvider) {
+      ObjectProvider<DocumentAssetUrlProvider> documentUrlProvider,
+      TenantDiscriminator tenantDiscriminator) {
     this.assetService = assetService;
     this.documentFileService = documentFileService;
     this.documentUrlProvider = documentUrlProvider.getIfAvailable(() -> document -> null);
+    this.tenantDiscriminator = tenantDiscriminator;
   }
 
   @Transactional
@@ -48,11 +51,33 @@ public class CmsAssetService {
     }
     AssetDTO asset = new AssetDTO();
     asset.setName(name.trim());
+    asset.setOrganizationId(tenantDiscriminator.getOrganizationId());
     asset.setDescription(description);
     asset.setAssetType(AssetAssetType.YOUTUBE_VIDEO);
     asset.setStatus(AssetStatus.PUBLISHED);
     asset.setExternalUrl(url);
     asset.setExternalId(videoId);
+    asset.setCreatedAt(java.time.LocalDateTime.now());
+    asset.setUpdatedAt(java.time.LocalDateTime.now());
+    asset.setCreatedBy(actor);
+    asset.setUpdatedBy(actor);
+    return assetService.create(asset);
+  }
+
+  @Transactional
+  public AssetDTO createDocumentAsset(
+      String name, String description, Long documentId, String actor) throws ServiceException {
+    DocumentFileDTO document = documentFile(documentId);
+    if (document == null) {
+      throw new ServiceException("Document file not found: " + documentId);
+    }
+    AssetDTO asset = new AssetDTO();
+    asset.setName(name == null || name.isBlank() ? document.getName() : name.trim());
+    asset.setOrganizationId(tenantDiscriminator.getOrganizationId());
+    asset.setDescription(description);
+    asset.setAssetType(AssetAssetType.DOCUMENT);
+    asset.setStatus(AssetStatus.PUBLISHED);
+    asset.setDocumentId(documentId);
     asset.setCreatedAt(java.time.LocalDateTime.now());
     asset.setUpdatedAt(java.time.LocalDateTime.now());
     asset.setCreatedBy(actor);

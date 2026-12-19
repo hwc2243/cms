@@ -4,10 +4,12 @@ import com.github.hwc2243.cms.dto.base.BasePageComponentDTO;
 import com.github.hwc2243.cms.dto.PageComponentDTO;
 import com.github.hwc2243.cms.entity.base.BasePageComponentEntity;
 import com.github.hwc2243.cms.entity.PageComponentEntity;
+import com.github.hwc2243.cms.model.base.Multitenant;
 import com.github.hwc2243.cms.model.PageComponentBlockType;
 import com.github.hwc2243.cms.model.PageComponentContentState;
 import com.github.hwc2243.cms.persistence.base.BasePageComponentPersistence;
 import com.github.hwc2243.cms.persistence.PageComponentPersistence;
+import com.github.hwc2243.cms.service.base.MultitenantServiceImpl;
 import com.github.hwc2243.cms.service.event.CrudOperation;
 import com.github.hwc2243.cms.service.event.EntityCrudEvent;
 import com.github.hwc2243.cms.service.event.ServiceEvent;
@@ -19,7 +21,8 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
-public abstract class BasePageComponentServiceImpl<D extends PageComponentDTO, E extends PageComponentEntity, ID>
+public abstract class BasePageComponentServiceImpl<D extends PageComponentDTO & Multitenant, E extends PageComponentEntity & Multitenant, ID>
+  extends MultitenantServiceImpl
   implements BasePageComponentService<D, ID> {
 
   @Autowired
@@ -36,6 +39,10 @@ public abstract class BasePageComponentServiceImpl<D extends PageComponentDTO, E
   @Transactional
   public D create (D dto) throws ServiceException
   {
+    if (!hasAccess(dto)) {
+      throw new ServiceException("Access denied for creating pageComponent");
+    }
+    
     E entity = toEntity(dto);
     E saved = basePageComponentPersistence.save(entity);
     D savedDto = toDto(saved);
@@ -48,6 +55,12 @@ public abstract class BasePageComponentServiceImpl<D extends PageComponentDTO, E
   public void delete (ID id) throws ServiceException
   {
     D deletedDto = serviceEventBus == null ? null : get(id);
+    try {
+      get(id);
+    } catch (ServiceException ex) {
+      throw new ServiceException("Access denied for deleting pageComponent with id = " + id);
+    }
+    
     basePageComponentPersistence.deleteById(id);
     if (deletedDto != null) {
       publishCrudEvent(CrudOperation.DELETED, deletedDto);
@@ -57,14 +70,14 @@ public abstract class BasePageComponentServiceImpl<D extends PageComponentDTO, E
   @Override
   public List<D> findAll () throws ServiceException
   {
-    List<E> entities = basePageComponentPersistence.findAll();
+    List<E> entities = basePageComponentPersistence.findByOrganizationId(tenantDiscriminator.getOrganizationId());
     return toDtos(entities);
   }
 
   @Override
   public List<D> findByPageIdAndContentStateAndSortOrder (Long pageId, PageComponentContentState contentState, Integer sortOrder)
   {
-	return toDtos(basePageComponentPersistence.findByPageIdAndContentStateAndSortOrder(pageId, contentState, sortOrder));
+	return toDtos(basePageComponentPersistence.findByOrganizationIdAndPageIdAndContentStateAndSortOrder(tenantDiscriminator.getOrganizationId(),pageId, contentState, sortOrder));
   }
 
 
@@ -73,6 +86,11 @@ public abstract class BasePageComponentServiceImpl<D extends PageComponentDTO, E
   {
     Optional<E> optional = basePageComponentPersistence.findById(id);
 
+    if (optional.isPresent()) {
+      if (!hasAccess(optional.get())) {
+		throw new ServiceException("Access denied for pageComponent with id = " + id);
+	  }
+	}
     return optional.isEmpty() ? null : toDto(optional.get());
   }
 
@@ -81,6 +99,9 @@ public abstract class BasePageComponentServiceImpl<D extends PageComponentDTO, E
   @Transactional
   public D update (D dto) throws ServiceException
   {
+    if (!hasAccess(dto)) {
+      throw new ServiceException("Access denied for updating pageComponent with id = " + dto.getId());
+    }
     E entity = toEntity(dto);
     E saved = basePageComponentPersistence.save(entity);
     D savedDto = toDto(saved);

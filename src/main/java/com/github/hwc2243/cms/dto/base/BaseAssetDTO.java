@@ -5,6 +5,7 @@ import com.github.hwc2243.cms.dto.AssetDTO;
 import com.github.hwc2243.cms.model.AssetAssetType;
 import com.github.hwc2243.cms.model.AssetStatus;
 import com.github.hwc2243.cms.model.base.BaseAsset;
+import com.github.hwc2243.cms.model.base.Multitenant;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -12,7 +13,7 @@ import java.util.Objects;
 import java.util.Set;
 
 public abstract class BaseAssetDTO
-implements  Serializable
+implements Multitenant,  Serializable
 {
   protected Long id = null;
 
@@ -40,6 +41,8 @@ implements  Serializable
   
   protected String updatedBy = null;
   
+  protected Long organizationId = null;
+  
 
   protected BaseAssetDTO () {
   }
@@ -59,6 +62,7 @@ implements  Serializable
     this.updatedAt = builder.updatedAt;
     this.createdBy = builder.createdBy;
     this.updatedBy = builder.updatedBy;
+    this.organizationId = builder.organizationId;
   }
 
   public Long getId ()
@@ -191,6 +195,17 @@ implements  Serializable
   }
   
 
+  public Long getOrganizationId ()
+  {
+    return this.organizationId;
+  }
+  
+  public void setOrganizationId (Long organizationId)
+  {
+    this.organizationId = organizationId;
+  }
+  
+
 
     @Override
 	public int hashCode() {
@@ -235,6 +250,8 @@ implements  Serializable
   private String createdBy = null;
   
   private String updatedBy = null;
+  
+  private Long organizationId = null;
   
 
 
@@ -295,6 +312,11 @@ implements  Serializable
 
     public Builder updatedBy(String updatedBy) {
       this.updatedBy = updatedBy;
+      return this;
+    }
+
+    public Builder organizationId(Long organizationId) {
+      this.organizationId = organizationId;
       return this;
     }
 

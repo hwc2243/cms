@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assets · CMS</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 72rem; padding: 0 1rem; }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+    .panel { border: 1px solid #ddd; border-radius: .5rem; padding: 1rem; }
+    label { display: block; font-weight: 650; margin-top: .7rem; }
+    input, textarea { box-sizing: border-box; font: inherit; margin-top: .25rem; padding: .55rem; width: 100%; }
+    textarea { min-height: 5rem; }
+    button, a { border: 0; border-radius: .3rem; display: inline-block; margin-top: 1rem; padding: .6rem .85rem; text-decoration: none; }
+    button { background: #4656c8; color: white; cursor: pointer; }
+    .muted { color: #666; }
+  </style>
+</head>
+<body>
+  <p><a href="/admin/pages">← Pages</a></p>
+  <h1>Assets</h1>
+  <p class="muted" th:if="${message}" th:text="${message}">Message</p>
+
+  <div class="grid">
+    <form class="panel" method="post" action="/admin/assets/youtube">
+      <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <h2>YouTube asset</h2>
+      <label>Name <input name="name" required></label>
+      <label>Description <textarea name="description"></textarea></label>
+      <label>YouTube URL <input name="url" type="url" required></label>
+      <button type="submit">Create YouTube asset</button>
+    </form>
+    <form class="panel" method="post" action="/admin/assets/document">
+      <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <h2>Document Library asset</h2>
+      <p class="muted">Choose a file from the host Document Library.</p>
+      <label>Document
+        <select name="documentId" required>
+          <option value="">Choose a document</option>
+          <option th:each="document : ${documentFiles}" th:value="${document.id}"
+                  th:text="${document.name + ' (' + document.mimeType + ')'}">document.pdf</option>
+        </select>
+      </label>
+      <label>Name <input name="name"></label>
+      <label>Description <textarea name="description"></textarea></label>
+      <button type="submit">Create document asset</button>
+    </form>
+  </div>
+
+  <h2>CMS assets</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Type</th><th>Status</th><th>ID</th></tr></thead>
+    <tbody>
+      <tr th:each="asset : ${assets}">
+        <td th:text="${asset.name}">27 Basic Movements</td>
+        <td th:text="${asset.assetType}">YOUTUBE_VIDEO</td>
+        <td th:text="${asset.status}">PUBLISHED</td>
+        <td th:text="${asset.id}">1</td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>

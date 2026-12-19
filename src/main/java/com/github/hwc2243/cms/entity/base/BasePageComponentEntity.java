@@ -3,6 +3,7 @@ package com.github.hwc2243.cms.entity.base;
 
 import com.github.hwc2243.cms.entity.PageEntity;
 import com.github.hwc2243.cms.model.base.BasePageComponent;
+import com.github.hwc2243.cms.model.base.Multitenant;
 import com.github.hwc2243.cms.model.PageComponent;
 import com.github.hwc2243.cms.model.PageComponentBlockType;
 import com.github.hwc2243.cms.model.PageComponentContentState;
@@ -33,7 +34,7 @@ import java.util.Set;
 
 @MappedSuperclass
 public abstract class BasePageComponentEntity extends AbstractBaseEntity
-    implements BasePageComponent<PageEntity>, Serializable
+    implements BasePageComponent<PageEntity>, Multitenant, Serializable
 {
   @Id
   @Column
@@ -68,6 +69,9 @@ public abstract class BasePageComponentEntity extends AbstractBaseEntity
   @Column
   @Enumerated(EnumType.STRING)
   protected PageComponentContentState contentState = null;
+  
+  @Column
+  protected Long organizationId = null;
   
 
   @ManyToOne
@@ -187,6 +191,17 @@ public abstract class BasePageComponentEntity extends AbstractBaseEntity
   {
     this.contentState = contentState;
   }
+
+  public Long getOrganizationId ()
+  {
+    return this.organizationId;
+  }
+  
+  public void setOrganizationId (Long organizationId)
+  {
+    this.organizationId = organizationId;
+  }
+  
 
   public PageEntity getPage ()
   {

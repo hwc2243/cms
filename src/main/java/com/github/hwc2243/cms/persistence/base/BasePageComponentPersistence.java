@@ -13,9 +13,10 @@ import org.springframework.data.repository.NoRepositoryBean;
 @NoRepositoryBean
 public interface BasePageComponentPersistence<E extends PageComponentEntity, ID> extends JpaRepository<E, ID>
 {
+    public List<E> findByOrganizationId(Long organizationId);
 
 
-    public List<E> findByPageIdAndContentStateAndSortOrder(Long pageId, PageComponentContentState contentState, Integer sortOrder);
+    public List<E> findByOrganizationIdAndPageIdAndContentStateAndSortOrder(Long organizationId, Long pageId, PageComponentContentState contentState, Integer sortOrder);
 
 
 }

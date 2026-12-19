@@ -13,9 +13,10 @@ import org.springframework.data.repository.NoRepositoryBean;
 @NoRepositoryBean
 public interface BaseAssetPersistence<E extends AssetEntity, ID> extends JpaRepository<E, ID>
 {
+    public List<E> findByOrganizationId(Long organizationId);
 
 
-    public List<E> findByAssetTypeAndStatus(AssetAssetType assetType, AssetStatus status);
+    public List<E> findByOrganizationIdAndAssetTypeAndStatus(Long organizationId, AssetAssetType assetType, AssetStatus status);
 
 
 }

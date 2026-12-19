@@ -73,3 +73,7 @@ The CMS uses the in-process `DocumentFileService` by default. Hosts can provide
 a `DocumentAssetUrlProvider` bean to control the public URL generated for a
 Document Library file. Page components reference CMS asset IDs, which can point
 to either a Document Library file or a validated YouTube asset.
+
+The CMS ServiceBuilder schema is multitenant-aware through `organizationId`.
+The standalone example uses the default discriminator, organization `0`.
+Host applications should provide their own `TenantDiscriminator` bean.

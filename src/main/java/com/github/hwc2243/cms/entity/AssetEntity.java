@@ -38,6 +38,7 @@ public class AssetEntity
         this.updatedAt = builder.updatedAt;
         this.createdBy = builder.createdBy;
         this.updatedBy = builder.updatedBy;
+        this.organizationId = builder.organizationId;
     }
 
     public static class Builder {
@@ -53,6 +54,7 @@ public class AssetEntity
         private LocalDateTime updatedAt = null;
         private String createdBy = null;
         private String updatedBy = null;
+        private Long organizationId = null;
 
         public Builder name(String name) {
             this.name = name;
@@ -106,6 +108,11 @@ public class AssetEntity
 
         public Builder updatedBy(String updatedBy) {
             this.updatedBy = updatedBy;
+            return this;
+        }
+
+        public Builder organizationId(Long organizationId) {
+            this.organizationId = organizationId;
             return this;
         }
 

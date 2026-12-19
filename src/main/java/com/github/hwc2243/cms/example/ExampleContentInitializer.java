@@ -12,6 +12,7 @@ import com.github.hwc2243.cms.dto.AssetDTO;
 import com.github.hwc2243.cms.dto.PageComponentDTO;
 import com.github.hwc2243.cms.model.PageComponentContentState;
 import com.github.hwc2243.cms.service.PageComponentService;
+import com.github.hwc2243.cms.service.TenantDiscriminator;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -22,16 +23,19 @@ public class ExampleContentInitializer implements CommandLineRunner {
   private final ContentManagementService contentManagementService;
   private final CmsAssetService cmsAssetService;
   private final PageComponentService pageComponentService;
+  private final TenantDiscriminator tenantDiscriminator;
 
   public ExampleContentInitializer(
       PageService pageService,
       ContentManagementService contentManagementService,
       CmsAssetService cmsAssetService,
-      PageComponentService pageComponentService) {
+      PageComponentService pageComponentService,
+      TenantDiscriminator tenantDiscriminator) {
     this.pageService = pageService;
     this.contentManagementService = contentManagementService;
     this.cmsAssetService = cmsAssetService;
     this.pageComponentService = pageComponentService;
+    this.tenantDiscriminator = tenantDiscriminator;
   }
 
   @Override
@@ -102,6 +106,7 @@ public class ExampleContentInitializer implements CommandLineRunner {
     }
     PageComponentDTO component = new PageComponentDTO();
     component.setPageId(pageId);
+    component.setOrganizationId(tenantDiscriminator.getOrganizationId());
     component.setSortOrder(pageComponentService.findAll().stream()
         .filter(candidate -> candidate.getPageId().equals(pageId))
         .map(PageComponentDTO::getSortOrder)

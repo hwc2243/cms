@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pages · CMS</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 70rem; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #ddd; padding: .7rem; text-align: left; }
+    .actions { display: flex; gap: .5rem; }
+    a, button { border: 0; border-radius: .3rem; display: inline-block; padding: .55rem .8rem; text-decoration: none; }
+    .primary { background: #4656c8; color: white; }
+    .muted { color: #666; }
+  </style>
+</head>
+<body>
+  <header class="actions">
+    <h1 style="margin-right:auto">Pages</h1>
+    <a class="primary" href="/admin/pages/new">New page</a>
+    <a href="/admin/assets">Assets</a>
+    <a href="/">View site</a>
+  </header>
+  <p class="muted" th:if="${message}" th:text="${message}">Message</p>
+  <table>
+    <thead><tr><th>Title</th><th>Slug</th><th>Status</th><th>Version</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="page : ${pages}">
+        <td th:text="${page.title}">CMS Example</td>
+        <td th:text="${page.slug}">welcome</td>
+        <td th:text="${page.status}">PUBLISHED</td>
+        <td th:text="${page.version}">1</td>
+        <td><a th:href="@{/admin/pages/{id}(id=${page.id})}">Edit</a></td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>

@@ -70,7 +70,8 @@ admin controller. A typical controller should:
    `archivePage`.
 5. Redirect or return a view without exposing unsanitized content.
 
-The standalone example controllers demonstrate the workflow but are not an
+The standalone example controllers, including the demonstration
+`/admin/pages` controller, demonstrate the workflow but are not an
 authorization model for production. They should not be copied into an
 application without adding method or route security.
 
@@ -99,3 +100,8 @@ public view.
 If content is tenant- or site-specific, enforce that scope before calling the
 CMS service. A role check alone does not prevent an authorized editor from
 accessing another site's content.
+
+The CMS service definition is tenant-aware through `organizationId`. The demo
+uses organization `0L`; production hosts must provide a discriminator derived
+from authenticated tenant context and must not allow admin requests to select
+an arbitrary organization ID.

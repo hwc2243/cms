@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.github.hwc2243.cms.dto.PageComponentDTO;
 import com.github.hwc2243.cms.dto.PageDTO;
 import com.github.hwc2243.cms.model.base.BasePageComponent;
+import com.github.hwc2243.cms.model.base.Multitenant;
 import com.github.hwc2243.cms.model.PageComponentBlockType;
 import com.github.hwc2243.cms.model.PageComponentContentState;
 import java.io.Serializable;
@@ -12,7 +13,7 @@ import java.util.Objects;
 import java.util.Set;
 
 public abstract class BasePageComponentDTO
-implements  Serializable
+implements Multitenant,  Serializable
 {
   protected Long id = null;
 
@@ -34,6 +35,8 @@ implements  Serializable
   
   protected PageComponentContentState contentState = null;
   
+  protected Long organizationId = null;
+  
   protected Long pageId;
 
 
@@ -53,6 +56,7 @@ implements  Serializable
     this.metadataJson = builder.metadataJson;
     this.visible = builder.visible;
     this.contentState = builder.contentState;
+    this.organizationId = builder.organizationId;
     this.pageId = builder.pageId;
   }
 
@@ -164,6 +168,17 @@ implements  Serializable
     this.contentState = contentState;
   }
 
+  public Long getOrganizationId ()
+  {
+    return this.organizationId;
+  }
+  
+  public void setOrganizationId (Long organizationId)
+  {
+    this.organizationId = organizationId;
+  }
+  
+
   public Long getPageId ()
   {
     return this.pageId;
@@ -215,6 +230,8 @@ implements  Serializable
   
   private PageComponentContentState contentState = null;
   
+  private Long organizationId = null;
+  
 
     private Long pageId = null;
 
@@ -265,6 +282,11 @@ implements  Serializable
 
     public Builder contentState(PageComponentContentState contentState) {
       this.contentState = contentState;
+      return this;
+    }
+
+    public Builder organizationId(Long organizationId) {
+      this.organizationId = organizationId;
       return this;
     }
 
