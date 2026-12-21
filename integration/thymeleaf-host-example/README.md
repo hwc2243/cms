@@ -1,0 +1,254 @@
+# CMS Thymeleaf host integration
+
+This guide integrates the CMS into an existing Spring Boot and Thymeleaf
+application. The host application owns the routes, security, site layout,
+navigation, CSS, and templates. The CMS supplies the content services,
+rendering workflow, and reusable controller base classes.
+
+## 1. Add the CMS dependency
+
+Install or publish the CMS artifact, then add it to the host application's
+`pom.xml`:
+
+```xml
+<dependency>
+  <groupId>com.github.hwc2243</groupId>
+  <artifactId>cms</artifactId>
+  <version>0.0.2</version>
+</dependency>
+```
+
+The CMS depends on the Document Library service layer. If the host uses CMS
+document assets, make sure the matching Document Library artifact is available
+in the host's Maven repository.
+
+## 2. Import the CMS configuration
+
+Import `CmsConfiguration` from the host application's main configuration:
+
+```java
+@SpringBootApplication
+@Import(CmsConfiguration.class)
+public class WebsiteApplication {
+  public static void main(String[] args) {
+    SpringApplication.run(WebsiteApplication.class, args);
+  }
+}
+```
+
+`CmsConfiguration` registers the CMS services, generated repositories, entity
+scan, content renderer, and Document Library service bridge. It does not
+register the example controllers or admin routes.
+
+If the host uses the in-process Document Library, import both configurations:
+
+```java
+@Import({CmsConfiguration.class, DocumentLibraryConfiguration.class})
+```
+
+The host still supplies its own datasource, database migration strategy, and
+Spring Security configuration.
+
+## 3. Configure tenancy and authorization
+
+For a single-tenant host, no tenant bean is required; CMS supplies a default
+discriminator whose organization ID is `0`.
+
+For a multitenant host, provide a `TenantDiscriminator` bean. Its
+`getOrganizationId()` value is applied to CMS pages, page components, and
+assets:
+
+```java
+@Bean
+TenantDiscriminator tenantDiscriminator(CurrentOrganization organization) {
+  return organization::getId;
+}
+```
+
+Provide a `CmsAdminAuthorization` bean for production admin access. The
+permissive fallback is intended for the standalone example only:
+
+```java
+@Bean
+CmsAdminAuthorization cmsAdminAuthorization(CurrentUser currentUser) {
+  return (action, resourceId) -> {
+    if (!currentUser.hasRole("CONTENT_ADMIN")) {
+      throw new CmsAdminAccessDeniedException(action, resourceId);
+    }
+  };
+}
+```
+
+## 4. Add a public content controller
+
+Create a concrete controller in the host application. The CMS base controller
+provides `/`, `/{slug}`, page lookup, publication filtering, and the model;
+the host chooses the route:
+
+```java
+@Controller
+@RequestMapping("/content")
+public class ContentController extends CmsContentController {
+  public ContentController(
+      PageService pageService,
+      ContentManagementService contentManagementService) {
+    super(pageService, contentManagementService);
+  }
+}
+```
+
+The controller supplies these model attributes to `cms/page.html`:
+
+| Attribute | Purpose |
+| --- | --- |
+| `pages` | Published pages available for navigation |
+| `currentPage` | The selected `RenderedPage` with safe component HTML |
+
+The host can use a different route by changing `@RequestMapping`.
+
+## 5. Add the admin controllers
+
+Create host-owned concrete controllers for the CMS admin workflows. The host
+chooses the URL prefixes and provides the authenticated actor identity.
+
+```java
+@Controller
+@RequestMapping("/admin/pages")
+public class PageAdminController extends AbstractPageAdminController {
+  public PageAdminController(
+      PageService pageService,
+      PageComponentService componentService,
+      ContentManagementService contentManagementService,
+      AssetService assetService,
+      CmsAdminAuthorization authorization) {
+    super(pageService, componentService, contentManagementService,
+        assetService, authorization);
+  }
+
+  @Override
+  public String getCurrentActor() {
+    return currentUserId();
+  }
+}
+```
+
+For the asset administration workflow, extend
+`AbstractAssetAdminController` and inject `AssetService`, `CmsAssetService`,
+the Document Library services, and `CmsAdminAuthorization`:
+
+```java
+@Controller
+@RequestMapping("/admin/assets")
+public class AssetAdminController extends AbstractAssetAdminController {
+  // Delegate the required services to the superclass constructor and return
+  // the authenticated actor from getCurrentActor().
+}
+```
+
+The host owns authorization, actor identity, route prefixes, CSRF handling, and
+access to the admin routes.
+
+## 6. Apply the host's Thymeleaf theme
+
+Host templates take precedence over templates packaged in the CMS JAR. Copy or
+create host-owned versions of the public and admin templates as needed:
+
+```text
+src/main/resources/templates/cms/page.html
+src/main/resources/templates/cms/empty.html
+src/main/resources/templates/admin/pages.html
+src/main/resources/templates/admin/page-edit.html
+src/main/resources/templates/admin/page-preview.html
+src/main/resources/templates/admin/assets.html
+```
+
+Every CMS admin page includes these shared fragments:
+
+```text
+src/main/resources/templates/cms/fragments/layout.html
+```
+
+Override that file in the host application to provide the site's header,
+navbar, shared CSS, and theme assets:
+
+```html
+<th:block th:fragment="adminHead">
+  <link rel="stylesheet" th:href="@{/css/site.css}">
+</th:block>
+
+<header th:fragment="adminHeader" class="site-header">
+  <a th:href="@{/}">Site name</a>
+  <nav>
+    <a th:href="${adminUrls.pages}">Pages</a>
+    <a th:href="${adminUrls.assets}">Assets</a>
+    <a th:href="${adminUrls.siteHome}">View site</a>
+  </nav>
+</header>
+```
+
+The admin model includes `adminUrls`, which contains the host-selected pages,
+assets, and site-home paths. This keeps the shared navigation independent of
+hard-coded CMS route prefixes.
+
+## 7. Secure the routes
+
+Protect the concrete routes in the host security configuration. At minimum,
+the public content route can be anonymous while admin routes require the
+host's content-management role:
+
+```java
+http.authorizeHttpRequests(auth -> auth
+    .requestMatchers("/content/**").permitAll()
+    .requestMatchers("/admin/pages/**", "/admin/assets/**")
+        .hasRole("CONTENT_ADMIN")
+    .anyRequest().authenticated());
+```
+
+Keep CSRF protection enabled for admin POST requests. The packaged admin
+templates include a conditional `_csrf` hidden field; host-overridden forms
+must preserve the equivalent CSRF token.
+
+## 8. Create and publish content
+
+Use `ContentManagementService` rather than writing directly to generated
+entities:
+
+```java
+ContentDraftRequest request = new ContentDraftRequest(
+    "about",
+    "About",
+    "About this site",
+    List.of(new PageComponentInput(
+        0,
+        PageComponentBlockType.MARKDOWN,
+        "About",
+        "# About\n\nThis is Markdown content.",
+        null,
+        null,
+        null,
+        true)));
+
+PageDTO page = contentManagementService.createDraft(request, actor);
+contentManagementService.publishPage(page.getId(), actor);
+```
+
+`RenderedPage` components expose safe `html` output for Thymeleaf:
+
+```html
+<article th:each="component : ${page.components}"
+         th:if="${component.visible}">
+  <h2 th:if="${component.heading}" th:text="${component.heading}"></h2>
+  <div th:utext="${component.html}"></div>
+</article>
+```
+
+## 9. Verify the integration
+
+Confirm that:
+
+1. The application starts with the host datasource and CMS configuration.
+2. The public route renders a published page.
+3. The admin page and asset routes require the host's authorization policy.
+4. The host header/navbar appears on every CMS admin page.
+5. Admin POST requests include valid CSRF tokens.
+6. A multitenant host reads and writes content under the active organization.

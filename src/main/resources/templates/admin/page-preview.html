@@ -4,9 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${page.title}">Page preview</title>
+  <th:block th:replace="~{cms/fragments/layout :: adminHead}"></th:block>
 </head>
 <body>
-  <p><a th:href="@{/admin/pages/{id}(id=${page.id})}">Back to editor</a></p>
+  <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
+  <p><a th:href="${adminUrls.page(page.id)}">Back to editor</a></p>
   <h1 th:text="${page.title}">Page title</h1>
   <p th:text="${page.summary}">Summary</p>
   <main>

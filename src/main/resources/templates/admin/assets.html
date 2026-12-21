@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Assets · CMS</title>
+  <th:block th:replace="~{cms/fragments/layout :: adminHead}"></th:block>
   <style>
     body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 72rem; padding: 0 1rem; }
     .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
@@ -17,12 +18,13 @@
   </style>
 </head>
 <body>
-  <p><a href="/admin/pages">← Pages</a></p>
+  <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
+  <p><a th:href="${adminUrls.pages}">← Pages</a></p>
   <h1>Assets</h1>
   <p class="muted" th:if="${message}" th:text="${message}">Message</p>
 
   <div class="grid">
-    <form class="panel" method="post" action="/admin/assets/youtube">
+    <form class="panel" method="post" th:action="${adminUrls.youtubeAsset()}">
       <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
       <h2>YouTube asset</h2>
       <label>Name <input name="name" required></label>
@@ -30,7 +32,7 @@
       <label>YouTube URL <input name="url" type="url" required></label>
       <button type="submit">Create YouTube asset</button>
     </form>
-    <form class="panel" method="post" action="/admin/assets/document">
+    <form class="panel" method="post" th:action="${adminUrls.documentAsset()}">
       <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
       <h2>Document Library asset</h2>
       <p class="muted">Choose a file from the host Document Library.</p>

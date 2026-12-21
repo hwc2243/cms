@@ -1,0 +1,67 @@
+package com.github.hwc2243.cms.controller;
+
+/** Immutable URL contract shared by the CMS administration controllers/views. */
+public final class CmsAdminUrls {
+
+  private final String pages;
+  private final String assets;
+  private final String siteHome;
+
+  public CmsAdminUrls(String pages, String assets, String siteHome) {
+    this.pages = normalize(pages);
+    this.assets = normalize(assets);
+    this.siteHome = siteHome == null || siteHome.isBlank() ? "/" : siteHome;
+  }
+
+  public String getPages() {
+    return pages;
+  }
+
+  public String getNewPage() {
+    return pages + "/new";
+  }
+
+  public String getAssets() {
+    return assets;
+  }
+
+  public String getSiteHome() {
+    return siteHome;
+  }
+
+  public String page(Long pageId) {
+    return pages + "/" + pageId;
+  }
+
+  public String pageDraft(Long pageId) {
+    return page(pageId) + "/draft";
+  }
+
+  public String pagePreview(Long pageId) {
+    return page(pageId) + "/preview";
+  }
+
+  public String pagePublish(Long pageId) {
+    return page(pageId) + "/publish";
+  }
+
+  public String pageArchive(Long pageId) {
+    return page(pageId) + "/archive";
+  }
+
+  public String youtubeAsset() {
+    return assets + "/youtube";
+  }
+
+  public String documentAsset() {
+    return assets + "/document";
+  }
+
+  private String normalize(String path) {
+    if (path == null || path.isBlank() || "/".equals(path)) {
+      return "";
+    }
+    String value = path.startsWith("/") ? path : "/" + path;
+    return value.endsWith("/") ? value.substring(0, value.length() - 1) : value;
+  }
+}

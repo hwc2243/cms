@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:cms="http://tigercraftsoftware.com/cms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${currentPage.title}">CMS page</title>
+  <style>
+    body { color: #202124; font-family: system-ui, sans-serif; line-height: 1.6; margin: 0 auto; max-width: 70rem; padding: 2rem 1rem; }
+    header { border-bottom: 1px solid #ddd; margin-bottom: 2rem; padding-bottom: 1.5rem; }
+    nav ul { display: flex; flex-wrap: wrap; gap: .75rem; list-style: none; margin: 0 0 1.5rem; padding: 0; }
+    nav a { color: #3451b2; text-decoration: none; }
+    nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; }
+    .component { margin: 2rem 0; }
+    .component h2 { margin-bottom: .5rem; }
+    .asset { margin: 1rem 0; max-width: 100%; }
+  </style>
+</head>
+<body>
+  <nav th:if="${!#lists.isEmpty(pages)}" aria-label="Content pages">
+    <ul>
+      <li th:each="page : ${pages}">
+        <a th:href="@{/content/{slug}(slug=${page.slug})}"
+           th:text="${page.title}"
+           th:attr="aria-current=${page.slug == currentPage.slug ? 'page' : null}">Page</a>
+      </li>
+    </ul>
+  </nav>
+
+  <header>
+    <h1 th:text="${currentPage.title}">Page title</h1>
+    <p th:if="${currentPage.summary != null and !currentPage.summary.isBlank()}"
+       th:text="${currentPage.summary}">Page summary</p>
+  </header>
+
+  <main>
+    <section class="component" th:each="component : ${currentPage.components}"
+             th:if="${component.visible}">
+      <h2 th:if="${component.heading != null and !component.heading.isBlank()}"
+          th:text="${component.heading}">Component heading</h2>
+      <cms:asset th:if="${component.primaryAsset != null and component.blockType.name() == 'VIDEO'}"
+                 id="${component.primaryAsset.id}" as="youtube"
+                 th:attr="title=${component.primaryAsset.name}" />
+      <cms:asset th:if="${component.primaryAsset != null and component.blockType.name() == 'IMAGE_BANNER'}"
+                 id="${component.primaryAsset.id}" as="image"
+                 th:attr="alt=${component.heading}" />
+      <div th:if="${component.html != null and component.primaryAsset == null}"
+           th:utext="${component.html}">Content</div>
+    </section>
+  </main>
+</body>
+</html>

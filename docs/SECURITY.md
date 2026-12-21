@@ -75,6 +75,34 @@ The standalone example controllers, including the demonstration
 authorization model for production. They should not be copied into an
 application without adding method or route security.
 
+## Reusable admin controller authorization
+
+The reusable `AbstractPageAdminController` and
+`AbstractAssetAdminController` accept a host-provided `CmsAdminAuthorization`
+policy. The CMS configuration supplies a permissive default for the standalone
+demo; it does not depend on Spring Security.
+
+Production applications should replace that bean with an implementation that
+maps the CMS actions to the application's own authorities, roles, or policy
+engine:
+
+```java
+@Bean
+CmsAdminAuthorization cmsAdminAuthorization(MyPolicy policy) {
+  return (action, resourceId) -> {
+    if (!policy.allows(action, resourceId)) {
+      throw new CmsAdminAccessDeniedException(action, resourceId);
+    }
+  };
+}
+```
+
+The policy receives actions such as `CREATE_DRAFT`, `EDIT_DRAFT`, `PREVIEW`,
+`PUBLISH`, `ARCHIVE`, and `MANAGE_ASSETS`. It can use the authenticated actor,
+tenant context, site ownership, page ID, and any project-specific roles. Route
+protection and CSRF remain responsibilities of the host application's security
+configuration; the policy provides operation- and resource-level checks.
+
 ## CSRF and browser actions
 
 Keep CSRF protection enabled for browser-based POST requests. Include the

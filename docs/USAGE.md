@@ -39,6 +39,62 @@ The CMS configuration registers generated CMS services, persistence, the
 renderer, and the Document Library service-layer bridge. It does not register
 the standalone example controllers.
 
+### Public content integration
+
+The CMS public renderer is exposed as the abstract
+`com.github.hwc2243.cms.controller.CmsContentController`. A host application
+creates a small concrete controller to choose its public route:
+
+```java
+@Controller
+@RequestMapping("/content")
+public class ContentController extends CmsContentController {
+}
+```
+
+The controller renders published pages at the selected slug and supplies
+`pages` and `currentPage` to the `cms/page` view. The host owns the public site
+shell: templates in the host application with the same paths as
+`templates/cms/page.html` and `templates/cms/empty.html` take precedence over
+the templates packaged by the CMS. This lets a host provide its own layout,
+navigation, CSS, and asset markup without changing the CMS services.
+
+### Admin controller integration
+
+The CMS admin workflows follow the same host-controller pattern. Importing
+`CmsConfiguration` registers the services and reusable abstract controllers,
+but does not register admin routes. The host creates concrete controllers and
+chooses the routes, authorization policy, and current actor:
+
+```java
+@Controller
+@RequestMapping("/admin/pages")
+public class PageAdminController extends AbstractPageAdminController {
+  public PageAdminController(
+      PageService pageService,
+      PageComponentService componentService,
+      ContentManagementService contentManagementService,
+      AssetService assetService,
+      CmsAdminAuthorization authorization) {
+    super(pageService, componentService, contentManagementService,
+        assetService, authorization);
+  }
+
+  @Override
+  public String getCurrentActor() {
+    return currentUserId();
+  }
+}
+```
+
+For document-backed assets, hosts can similarly extend
+`AbstractAssetAdminController` and provide its required services. The host
+should provide a `CmsAdminAuthorization` bean; the default permissive policy is
+intended only for the standalone example. CMS admin templates are also
+classpath-overridable, so a host can replace `templates/admin/pages.html`,
+`page-edit.html`, `page-preview.html`, and `assets.html` with its own layout,
+CSRF fields, and styling.
+
 ## Creating and publishing content
 
 Use `ContentManagementService` rather than writing directly to the generated

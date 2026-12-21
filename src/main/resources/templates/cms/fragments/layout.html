@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <!-- Hosts can replace this fragment file to add shared CSS, metadata, and theme assets. -->
+  <th:block th:fragment="adminHead">
+    <link rel="stylesheet" th:href="@{/css/cms-admin.css}">
+  </th:block>
+</head>
+<body>
+  <!-- Hosts can replace this fragment with their site header and primary navigation. -->
+  <header th:fragment="adminHeader" class="cms-admin-header">
+    <nav aria-label="CMS administration">
+      <a th:href="${adminUrls.pages}">Pages</a>
+      <a th:href="${adminUrls.assets}">Assets</a>
+      <a th:href="${adminUrls.siteHome}">View site</a>
+    </nav>
+  </header>
+</body>
+</html>

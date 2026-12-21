@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pages · CMS</title>
+  <th:block th:replace="~{cms/fragments/layout :: adminHead}"></th:block>
   <style>
     body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 70rem; padding: 0 1rem; }
     table { border-collapse: collapse; width: 100%; }
@@ -15,11 +16,12 @@
   </style>
 </head>
 <body>
+  <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
   <header class="actions">
     <h1 style="margin-right:auto">Pages</h1>
-    <a class="primary" href="/admin/pages/new">New page</a>
-    <a href="/admin/assets">Assets</a>
-    <a href="/">View site</a>
+    <a class="primary" th:href="${adminUrls.newPage}">New page</a>
+    <a th:href="${adminUrls.assets}">Assets</a>
+    <a th:href="${adminUrls.siteHome}">View site</a>
   </header>
   <p class="muted" th:if="${message}" th:text="${message}">Message</p>
   <table>
@@ -30,7 +32,7 @@
         <td th:text="${page.slug}">welcome</td>
         <td th:text="${page.status}">PUBLISHED</td>
         <td th:text="${page.version}">1</td>
-        <td><a th:href="@{/admin/pages/{id}(id=${page.id})}">Edit</a></td>
+        <td><a th:href="${adminUrls.page(page.id)}">Edit</a></td>
       </tr>
     </tbody>
   </table>
