@@ -6,6 +6,14 @@ public record ContentDraftRequest(
     String slug,
     String title,
     String summary,
-    List<PageComponentInput> components
+    List<PageComponentInput> components,
+    Long parentPageId
 ) {
+  public ContentDraftRequest(
+      String slug,
+      String title,
+      String summary,
+      List<PageComponentInput> components) {
+    this(slug, title, summary, components, null);
+  }
 }

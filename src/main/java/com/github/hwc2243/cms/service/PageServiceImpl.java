@@ -2,6 +2,7 @@ package com.github.hwc2243.cms.service;
 
 import com.github.hwc2243.cms.dto.PageDTO;
 import com.github.hwc2243.cms.entity.PageEntity;
+import com.github.hwc2243.cms.persistence.PagePersistence;
 import com.github.hwc2243.cms.service.base.BasePageServiceImpl;
 import java.util.Collection;
 import java.util.List;
@@ -17,9 +18,14 @@ public class PageServiceImpl
   @Autowired
   protected PageMapper pageMapper;
 
+  @Autowired
+  protected PagePersistence parentPagePersistence;
   
   protected PageEntity toEntity (PageDTO dto) {
     PageEntity entity = pageMapper.toEntity(dto);
+    entity.setParentPage(dto.getParentPageId() == null
+        ? null
+        : parentPagePersistence.getReferenceById(dto.getParentPageId()));
     return entity;
   }
   

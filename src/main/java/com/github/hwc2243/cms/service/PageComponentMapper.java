@@ -2,8 +2,10 @@ package com.github.hwc2243.cms.service;
 
 
 
+import com.github.hwc2243.cms.dto.ContentComponentDTO;
 import com.github.hwc2243.cms.dto.PageComponentDTO;
 import com.github.hwc2243.cms.dto.PageDTO;
+import com.github.hwc2243.cms.entity.ContentComponentEntity;
 import com.github.hwc2243.cms.entity.PageComponentEntity;
 import com.github.hwc2243.cms.entity.PageEntity;
 import java.util.List;
@@ -19,6 +21,7 @@ public interface PageComponentMapper {
 
   @Named("pageComponentDefault")
   @Mapping(target = "pageId", source = "page.id")
+  @Mapping(target = "contentComponentId", source = "contentComponent.id")
   PageComponentDTO toDto(PageComponentEntity entity);
 
   @Named("pageComponentShallow")

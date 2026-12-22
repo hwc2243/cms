@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /** Reusable CMS asset administration workflow for host applications. */
-public abstract class AbstractAssetAdminController {
+public abstract class AbstractAssetAdminController extends AbstractAdminController {
 
   private final AssetService assetService;
   private final CmsAssetService cmsAssetService;
@@ -45,22 +45,6 @@ public abstract class AbstractAssetAdminController {
   }
 
   public abstract String getCurrentActor();
-
-  protected String getAdminPagesPath() {
-    return "/admin/pages";
-  }
-
-  protected String getAdminAssetsPath() {
-    return "/admin/assets";
-  }
-
-  protected String getSiteHomePath() {
-    return "/";
-  }
-
-  protected CmsAdminUrls adminUrls() {
-    return new CmsAdminUrls(getAdminPagesPath(), getAdminAssetsPath(), getSiteHomePath());
-  }
 
   @GetMapping
   public String list(Model model) throws ServiceException {

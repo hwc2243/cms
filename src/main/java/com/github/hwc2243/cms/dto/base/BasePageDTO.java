@@ -41,6 +41,8 @@ implements Multitenant,  Serializable
   
   protected Long organizationId = null;
   
+  protected Long parentPageId;
+
 
   protected BasePageDTO () {
   }
@@ -60,6 +62,7 @@ implements Multitenant,  Serializable
     this.createdBy = builder.createdBy;
     this.updatedBy = builder.updatedBy;
     this.organizationId = builder.organizationId;
+    this.parentPageId = builder.parentPageId;
   }
 
   public Long getId ()
@@ -193,6 +196,16 @@ implements Multitenant,  Serializable
   }
   
 
+  public Long getParentPageId ()
+  {
+    return this.parentPageId;
+  }
+
+  public void setParentPageId (Long parentPageId)
+  {
+    this.parentPageId = parentPageId;
+  }
+
 
     @Override
 	public int hashCode() {
@@ -239,6 +252,7 @@ implements Multitenant,  Serializable
   private Long organizationId = null;
   
 
+    private Long parentPageId = null;
 
     public Builder id(Long id) {
       this.id = id;
@@ -300,6 +314,10 @@ implements Multitenant,  Serializable
       return this;
     }
 
+    public Builder parentPageId (Long parentPageId) {
+      this.parentPageId = parentPageId;
+      return this;
+    }
     /**
      * The build method creates and returns the immutable Entity object.
      */

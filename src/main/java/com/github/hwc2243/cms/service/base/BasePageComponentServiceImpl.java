@@ -94,6 +94,11 @@ public abstract class BasePageComponentServiceImpl<D extends PageComponentDTO & 
     return optional.isEmpty() ? null : toDto(optional.get());
   }
 
+  @Override
+  public List<D> findByContentComponentId (Long contentComponentId)
+  {
+    return toDtos(basePageComponentPersistence.findByOrganizationIdAndContentComponent_Id(tenantDiscriminator.getOrganizationId(), contentComponentId));
+  }
   
   @Override
   @Transactional

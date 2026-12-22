@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Content components · CMS</title>
+  <th:block th:replace="~{cms/fragments/layout :: adminHead}"></th:block>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 76rem; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #ddd; padding: .7rem; text-align: left; vertical-align: top; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    a, button { border: 0; border-radius: .3rem; display: inline-block; padding: .55rem .8rem; text-decoration: none; }
+    .primary { background: #4656c8; color: white; }
+    .muted { color: #666; }
+    .pill { background: #eef0f7; border-radius: 1rem; display: inline-block; margin: .1rem .2rem .1rem 0; padding: .15rem .5rem; }
+    .section { margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
+  <header class="actions">
+    <h1 style="margin-right:auto">Content components</h1>
+    <a class="primary" th:href="${adminUrls.newComponent}">New component</a>
+    <a th:href="${adminUrls.pages}">Pages</a>
+    <a th:href="${adminUrls.assets}">Assets</a>
+    <a th:href="${adminUrls.siteHome}">View site</a>
+  </header>
+  <p class="muted" th:if="${message}" th:text="${message}">Message</p>
+
+  <section class="section">
+    <h2>Reusable components</h2>
+    <p class="muted" th:if="${#lists.isEmpty(components)}">No content components have been created.</p>
+    <table th:if="${!#lists.isEmpty(components)}">
+      <thead><tr><th>Key</th><th>Title</th><th>Type</th><th>Status</th><th>Used on pages</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="component : ${components}">
+          <td><code th:text="${component.componentKey}">site.home.intro</code></td>
+          <td th:text="${component.title}">Home intro</td>
+          <td th:text="${component.blockType}">MARKDOWN</td>
+          <td th:text="${component.status}">PUBLISHED</td>
+          <td>
+            <span class="muted" th:if="${#lists.isEmpty(componentUsages[component.id])}">Standalone</span>
+            <span class="pill" th:each="page : ${componentUsages[component.id]}"
+                  th:text="${page.title + ' (' + page.slug + ')'}">Home</span>
+          </td>
+          <td><a th:href="${adminUrls.component(component.id)}">Edit</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Inline page components</h2>
+    <p class="muted">These components are owned directly by a page. Edit them from the page editor.</p>
+    <table th:if="${!#lists.isEmpty(pageComponents)}">
+      <thead><tr><th>Page</th><th>Order</th><th>Type</th><th>State</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="block : ${pageComponents}">
+          <td th:each="page : ${pages}" th:if="${page.id == block.pageId}" th:text="${page.title}">Home</td>
+          <td th:text="${block.sortOrder}">0</td>
+          <td th:text="${block.blockType}">RICH_TEXT</td>
+          <td th:text="${block.contentState}">PUBLISHED</td>
+          <td><a th:each="page : ${pages}" th:if="${page.id == block.pageId}"
+                 th:href="${adminUrls.page(page.id)}">Edit page</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted" th:if="${#lists.isEmpty(pageComponents)}">No inline page components.</p>
+  </section>
+</body>
+</html>

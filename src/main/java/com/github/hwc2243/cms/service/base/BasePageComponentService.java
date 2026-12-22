@@ -10,4 +10,5 @@ import java.util.List;
 public interface BasePageComponentService<D extends BasePageComponentDTO, ID> extends EntityService<D, ID> {
 
 	public List<D> findByPageIdAndContentStateAndSortOrder (Long pageId, PageComponentContentState contentState, Integer sortOrder);
+	public List<D> findByContentComponentId (Long contentComponentId);
 }

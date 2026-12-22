@@ -11,6 +11,20 @@ public record PageComponentInput(
     Long primaryAssetId,
     List<Long> secondaryAssetIds,
     String metadataJson,
-    Boolean visible
+    Boolean visible,
+    Long contentComponentId
 ) {
+
+  public PageComponentInput(
+      Integer sortOrder,
+      PageComponentBlockType blockType,
+      String heading,
+      String body,
+      Long primaryAssetId,
+      List<Long> secondaryAssetIds,
+      String metadataJson,
+      Boolean visible) {
+    this(sortOrder, blockType, heading, body, primaryAssetId, secondaryAssetIds,
+        metadataJson, visible, null);
+  }
 }

@@ -4,6 +4,7 @@ import com.github.hwc2243.cms.dto.PageDTO;
 import com.github.hwc2243.cms.model.PageStatus;
 import com.github.hwc2243.cms.service.ContentManagementService;
 import com.github.hwc2243.cms.service.PageService;
+import com.github.hwc2243.cms.service.PublishedPageNavigation;
 import com.github.hwc2243.cms.service.RenderedPage;
 import com.github.hwc2243.cms.service.ServiceException;
 import java.util.List;
@@ -32,25 +33,29 @@ public abstract class CmsContentController {
     this.contentManagementService = contentManagementService;
   }
 
-  @GetMapping({"", "/", "/{slug}"})
+  @GetMapping({"", "/", "/{*path}"})
   public String page(
-      @PathVariable(name = "slug", required = false) String slug,
+      @PathVariable(name = "path", required = false) String path,
       Model model) throws ServiceException {
-    List<PageDTO> pages = pageService.findByStatus(PageStatus.PUBLISHED);
+    List<PageDTO> pages = pageService.findByParentPageIdAndStatus(null, PageStatus.PUBLISHED);
 
     if (pages.isEmpty()) {
       return "cms/empty";
     }
 
-    String selectedSlug = slug == null ? pages.get(0).getSlug() : slug;
-    RenderedPage currentPage = contentManagementService.getPublishedPage(selectedSlug);
-    if (currentPage == null) {
+    String selectedPath = path == null || path.isBlank() ? pages.get(0).getSlug() : path;
+    PublishedPageNavigation navigation =
+        contentManagementService.resolvePublishedNavigation(selectedPath);
+    if (navigation == null) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-          "Published page not found: " + selectedSlug);
+          "Published page not found: " + selectedPath);
     }
 
     model.addAttribute("pages", pages);
-    model.addAttribute("currentPage", currentPage);
+    model.addAttribute("currentPage", navigation.page());
+    model.addAttribute("breadcrumbs", navigation.breadcrumbs());
+    model.addAttribute("children", navigation.children());
+    model.addAttribute("currentPath", selectedPath);
     return "cms/page";
   }
 }

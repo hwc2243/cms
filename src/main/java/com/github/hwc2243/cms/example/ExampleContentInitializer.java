@@ -54,7 +54,7 @@ public class ExampleContentInitializer implements CommandLineRunner {
     } else {
       videoAssetId = existingVideo.id();
     }
-    var existingPage = pageService.fetchBySlug("welcome");
+    var existingPage = pageService.fetchByParentPageIdAndSlug(null, "welcome");
     if (existingPage != null) {
       ensureVideoComponent(existingPage.getId(), videoAssetId);
       return;

@@ -2,6 +2,7 @@ package com.github.hwc2243.cms.entity;
 
 
 import com.github.hwc2243.cms.entity.base.BasePageComponentEntity;
+import com.github.hwc2243.cms.entity.ContentComponentEntity;
 import com.github.hwc2243.cms.entity.PageEntity;
 import com.github.hwc2243.cms.model.PageComponent;
 import com.github.hwc2243.cms.model.PageComponentBlockType;
@@ -17,7 +18,7 @@ import java.io.Serializable;
 @Table(name="pageComponent")
 public class PageComponentEntity
     extends BasePageComponentEntity
-    implements PageComponent<PageEntity>, Serializable
+    implements PageComponent<PageEntity, ContentComponentEntity>, Serializable
 {
 	public PageComponentEntity ()
 	{

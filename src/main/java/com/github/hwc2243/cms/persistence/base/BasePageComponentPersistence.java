@@ -19,4 +19,5 @@ public interface BasePageComponentPersistence<E extends PageComponentEntity, ID>
     public List<E> findByOrganizationIdAndPageIdAndContentStateAndSortOrder(Long organizationId, Long pageId, PageComponentContentState contentState, Integer sortOrder);
 
 
+    public List<E> findByOrganizationIdAndContentComponent_Id(Long organizationId, Long contentComponentId);
 }

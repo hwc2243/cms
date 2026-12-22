@@ -29,6 +29,7 @@
   <header class="actions">
     <h1 style="margin-right:auto" th:text="${newPage ? 'New page' : 'Edit page'}">Edit page</h1>
     <a th:href="${adminUrls.pages}">All pages</a>
+    <a th:href="${adminUrls.components}">Components</a>
     <a th:href="${adminUrls.assets}">Assets</a>
     <a th:href="${adminUrls.siteHome}">View site</a>
   </header>
@@ -46,6 +47,16 @@
                aria-describedby="slug-help" th:value="${page.slug}">
       </label>
       <small id="slug-help" class="muted">Use lowercase letters, numbers, and hyphens only, for example <code>page-2</code>.</small>
+      <label>Parent page
+        <select name="parentPageId">
+          <option value="">Root page</option>
+          <option th:each="parent : ${parentPages}"
+                  th:if="${newPage or parent.id != page.id}"
+                  th:value="${parent.id}"
+                  th:text="${parent.title + ' (' + parent.slug + ')'}"
+                  th:selected="${parent.id == page.parentPageId}">Parent page</option>
+        </select>
+      </label>
       <label>Title <input name="title" required th:value="${page.title}"></label>
       <label>Summary <textarea name="summary" th:text="${page.summary}"></textarea></label>
     </section>

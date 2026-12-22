@@ -75,15 +75,21 @@ public abstract class BasePageServiceImpl<D extends PageDTO & Multitenant, E ext
   }
 
   @Override
-  public D fetchBySlug (String slug)
+  public D fetchByParentPageIdAndSlug (Long parentPageId, String slug)
   {
-	return toDto(basePagePersistence.findFirstByOrganizationIdAndSlug(tenantDiscriminator.getOrganizationId(),slug));
+	return toDto(basePagePersistence.findFirstByOrganizationIdAndParentPageIdAndSlug(tenantDiscriminator.getOrganizationId(),parentPageId, slug));
   }
 
   @Override
   public List<D> findByStatus (PageStatus status)
   {
 	return toDtos(basePagePersistence.findByOrganizationIdAndStatus(tenantDiscriminator.getOrganizationId(),status));
+  }
+
+  @Override
+  public List<D> findByParentPageIdAndStatus (Long parentPageId, PageStatus status)
+  {
+	return toDtos(basePagePersistence.findByOrganizationIdAndParentPageIdAndStatus(tenantDiscriminator.getOrganizationId(),parentPageId, status));
   }
 
 

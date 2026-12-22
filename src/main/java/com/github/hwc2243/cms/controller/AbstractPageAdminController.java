@@ -32,7 +32,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * route with its own ROLE_ADMIN/ROLE_CONTENT_EDITOR policy.
  */
 
-public abstract class AbstractPageAdminController {
+public abstract class AbstractPageAdminController extends AbstractAdminController {
 
   private final PageService pageService;
   private final PageComponentService componentService;
@@ -55,22 +55,6 @@ public abstract class AbstractPageAdminController {
 
   public abstract String getCurrentActor();
 
-  protected String getAdminPagesPath() {
-    return "/admin/pages";
-  }
-
-  protected String getAdminAssetsPath() {
-    return "/admin/assets";
-  }
-
-  protected String getSiteHomePath() {
-    return "/";
-  }
-
-  protected CmsAdminUrls adminUrls() {
-    return new CmsAdminUrls(getAdminPagesPath(), getAdminAssetsPath(), getSiteHomePath());
-  }
-	  
   @GetMapping
   public String list(Model model) throws ServiceException {
     authorization.require(CmsAdminAction.VIEW_PAGES, null);
@@ -85,6 +69,7 @@ public abstract class AbstractPageAdminController {
     model.addAttribute("page", new PageDTO());
     model.addAttribute("components", List.of());
     model.addAttribute("assets", publishedAssets());
+    model.addAttribute("parentPages", pageService.findAll());
     model.addAttribute("newPage", true);
     model.addAttribute("adminUrls", adminUrls());
     return "admin/page-edit";
@@ -95,6 +80,7 @@ public abstract class AbstractPageAdminController {
       @RequestParam("slug") String slug,
       @RequestParam("title") String title,
       @RequestParam(value = "summary", required = false, defaultValue = "") String summary,
+      @RequestParam(value = "parentPageId", required = false) Long parentPageId,
       @RequestParam(value = "componentType", required = false) List<String> componentType,
       @RequestParam(value = "heading", required = false) List<String> heading,
       @RequestParam(value = "body", required = false) List<String> body,
@@ -103,7 +89,7 @@ public abstract class AbstractPageAdminController {
     authorization.require(CmsAdminAction.CREATE_DRAFT, null);
     try {
       ContentDraftRequest request = new ContentDraftRequest(
-          slug, title, summary, inputs(componentType, heading, body, primaryAssetId));
+          slug, title, summary, inputs(componentType, heading, body, primaryAssetId), parentPageId);
       PageDTO page = contentManagementService.createDraft(request, getCurrentActor());
       attributes.addFlashAttribute("message", "Draft page created.");
       return "redirect:" + adminUrls().page(page.getId());
@@ -120,6 +106,7 @@ public abstract class AbstractPageAdminController {
     model.addAttribute("page", page);
     model.addAttribute("components", editableComponents(pageId));
     model.addAttribute("assets", publishedAssets());
+    model.addAttribute("parentPages", pageService.findAll());
     model.addAttribute("newPage", false);
     model.addAttribute("adminUrls", adminUrls());
     return "admin/page-edit";
@@ -131,6 +118,7 @@ public abstract class AbstractPageAdminController {
       @RequestParam("slug") String slug,
       @RequestParam("title") String title,
       @RequestParam(value = "summary", required = false, defaultValue = "") String summary,
+      @RequestParam(value = "parentPageId", required = false) Long parentPageId,
       @RequestParam(value = "componentType", required = false) List<String> componentType,
       @RequestParam(value = "heading", required = false) List<String> heading,
       @RequestParam(value = "body", required = false) List<String> body,
@@ -140,7 +128,7 @@ public abstract class AbstractPageAdminController {
     try {
       contentManagementService.updateDraft(pageId,
           new ContentDraftRequest(slug, title, summary,
-            inputs(componentType, heading, body, primaryAssetId)), getCurrentActor());
+            inputs(componentType, heading, body, primaryAssetId), parentPageId), getCurrentActor());
       attributes.addFlashAttribute("message", "Draft saved.");
     } catch (ServiceException ex) {
       attributes.addFlashAttribute("error", ex.getMessage());

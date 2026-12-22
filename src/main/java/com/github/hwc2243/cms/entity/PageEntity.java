@@ -2,6 +2,7 @@ package com.github.hwc2243.cms.entity;
 
 
 import com.github.hwc2243.cms.entity.base.BasePageEntity;
+import com.github.hwc2243.cms.entity.PageEntity;
 import com.github.hwc2243.cms.model.Page;
 import com.github.hwc2243.cms.model.PageStatus;
 import jakarta.persistence.Entity;
@@ -16,13 +17,14 @@ import java.time.LocalDateTime;
 @Table(name="page",
        uniqueConstraints = {
                @UniqueConstraint(columnNames = {
+                       "parentPage_id", 
                        "slug"
                })
        }
 )
 public class PageEntity
     extends BasePageEntity
-    implements Page, Serializable
+    implements Page<PageEntity>, Serializable
 {
 	public PageEntity ()
 	{

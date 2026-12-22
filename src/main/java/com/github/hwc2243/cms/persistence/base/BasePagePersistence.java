@@ -15,10 +15,13 @@ public interface BasePagePersistence<E extends PageEntity, ID> extends JpaReposi
     public List<E> findByOrganizationId(Long organizationId);
 
 
-    public E findFirstByOrganizationIdAndSlug(Long organizationId, String slug);
+    public E findFirstByOrganizationIdAndParentPageIdAndSlug(Long organizationId, Long parentPageId, String slug);
 
 
     public List<E> findByOrganizationIdAndStatus(Long organizationId, PageStatus status);
+
+
+    public List<E> findByOrganizationIdAndParentPageIdAndStatus(Long organizationId, Long parentPageId, PageStatus status);
 
 
 }

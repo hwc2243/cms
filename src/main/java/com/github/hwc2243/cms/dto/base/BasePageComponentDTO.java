@@ -1,6 +1,7 @@
 package com.github.hwc2243.cms.dto.base;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.github.hwc2243.cms.dto.ContentComponentDTO;
 import com.github.hwc2243.cms.dto.PageComponentDTO;
 import com.github.hwc2243.cms.dto.PageDTO;
 import com.github.hwc2243.cms.model.base.BasePageComponent;
@@ -39,6 +40,8 @@ implements Multitenant,  Serializable
   
   protected Long pageId;
 
+  protected Long contentComponentId;
+
 
   protected BasePageComponentDTO () {
   }
@@ -58,6 +61,7 @@ implements Multitenant,  Serializable
     this.contentState = builder.contentState;
     this.organizationId = builder.organizationId;
     this.pageId = builder.pageId;
+    this.contentComponentId = builder.contentComponentId;
   }
 
   public Long getId ()
@@ -189,6 +193,16 @@ implements Multitenant,  Serializable
     this.pageId = pageId;
   }
 
+  public Long getContentComponentId ()
+  {
+    return this.contentComponentId;
+  }
+
+  public void setContentComponentId (Long contentComponentId)
+  {
+    this.contentComponentId = contentComponentId;
+  }
+
 
     @Override
 	public int hashCode() {
@@ -234,6 +248,7 @@ implements Multitenant,  Serializable
   
 
     private Long pageId = null;
+    private Long contentComponentId = null;
 
     public Builder id(Long id) {
       this.id = id;
@@ -292,6 +307,10 @@ implements Multitenant,  Serializable
 
     public Builder pageId (Long pageId) {
       this.pageId = pageId;
+      return this;
+    }
+    public Builder contentComponentId (Long contentComponentId) {
+      this.contentComponentId = contentComponentId;
       return this;
     }
     /**

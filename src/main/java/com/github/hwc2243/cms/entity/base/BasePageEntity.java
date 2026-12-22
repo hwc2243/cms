@@ -1,6 +1,7 @@
 package com.github.hwc2243.cms.entity.base;
 
 
+import com.github.hwc2243.cms.entity.PageEntity;
 import com.github.hwc2243.cms.model.base.BasePage;
 import com.github.hwc2243.cms.model.base.Multitenant;
 import com.github.hwc2243.cms.model.Page;
@@ -33,7 +34,7 @@ import java.util.Set;
 
 @MappedSuperclass
 public abstract class BasePageEntity extends AbstractBaseEntity
-    implements BasePage, Multitenant, Serializable
+    implements BasePage<PageEntity>, Multitenant, Serializable
 {
   @Id
   @Column
@@ -74,6 +75,10 @@ public abstract class BasePageEntity extends AbstractBaseEntity
   @Column
   protected Long organizationId = null;
   
+
+  @ManyToOne
+  @JoinColumn(name= "parentPageId", nullable=true)
+  protected PageEntity parentPage;
 
   
   public Long getId ()
@@ -211,6 +216,17 @@ public abstract class BasePageEntity extends AbstractBaseEntity
     this.organizationId = organizationId;
   }
   
+
+  public PageEntity getParentPage ()
+  {
+    return this.parentPage;
+  }
+  
+  public void setParentPage (PageEntity parentPage)
+  {
+    this.parentPage = parentPage;
+  }
+
 
 
     @Override

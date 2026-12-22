@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${newComponent ? 'New content component' : 'Edit · ' + component.title}">Edit content component</title>
+  <th:block th:replace="~{cms/fragments/layout :: adminHead}"></th:block>
+  <style>
+    body { background: #f7f8fb; font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 72rem; padding: 0 1rem; }
+    .panel { background: white; border: 1px solid #ddd; border-radius: .5rem; margin: 1rem 0; padding: 1rem; }
+    label { display: block; font-weight: 650; margin-top: .7rem; }
+    input, textarea, select { box-sizing: border-box; font: inherit; margin-top: .25rem; padding: .55rem; width: 100%; }
+    textarea { min-height: 12rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+    a, button { border: 0; border-radius: .3rem; cursor: pointer; display: inline-block; padding: .6rem .85rem; text-decoration: none; }
+    .primary { background: #4656c8; color: white; }
+    .publish { background: #287b42; color: white; }
+    .danger { background: #a52b2b; color: white; }
+    .muted { color: #666; }
+    .error { color: #a52b2b; font-weight: 650; }
+    .editor-toolbar { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .7rem; }
+    .editor-toolbar button { background: #f1f3f5; color: #222; padding: .4rem .65rem; }
+    .toolbar-popup-container { position: relative; }
+    .toolbar-popup { background: white; border: 1px solid #adb5bd; border-radius: .35rem; box-shadow: 0 .35rem .9rem #0003; display: grid; gap: .35rem; left: 0; min-width: 9rem; padding: .5rem; position: absolute; top: calc(100% + .35rem); z-index: 10; }
+    .toolbar-popup[hidden] { display: none; }
+    .color-palette { display: grid; gap: .3rem; grid-template-columns: repeat(4, 1.5rem); }
+    .color-swatch { border: 1px solid #adb5bd !important; border-radius: 50% !important; height: 1.5rem; padding: 0 !important; width: 1.5rem; }
+    .heading-option { text-align: left; white-space: nowrap; }
+    .rich-text-editor { border: 1px solid #adb5bd; border-radius: .3rem; min-height: 22rem; padding: 1rem; }
+    .rich-text-editor:focus { border-color: #4656c8; box-shadow: 0 0 0 .2rem #4656c833; outline: 0; }
+    .rich-text-editor p:first-child { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
+  <header class="actions">
+    <h1 style="margin-right:auto" th:text="${newComponent ? 'New content component' : 'Edit content component'}">Edit content component</h1>
+    <a th:href="${adminUrls.components}">All components</a>
+    <a th:href="${adminUrls.pages}">Pages</a>
+    <a th:href="${adminUrls.assets}">Assets</a>
+  </header>
+  <p class="error" th:if="${error}" th:text="${error}">Validation error</p>
+  <p class="muted" th:if="${message}" th:text="${message}">Message</p>
+
+  <form th:action="${newComponent ? adminUrls.components : adminUrls.componentDraft(component.id)}" method="post">
+    <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <section class="panel">
+      <h2>Component content</h2>
+      <label>Component key
+        <input name="componentKey" required pattern="[a-z0-9]+(?:[._-][a-z0-9]+)*" th:value="${component.componentKey}">
+      </label>
+      <small class="muted">Use a stable key such as <code>site.home.intro</code>.</small>
+      <label>Title <input name="title" required th:value="${component.title}"></label>
+      <label>Type
+        <select name="blockType" required>
+          <option th:each="type : ${T(com.github.hwc2243.cms.model.ContentComponentBlockType).values()}"
+                  th:value="${type}" th:text="${type}" th:selected="${type == component.blockType}">MARKDOWN</option>
+        </select>
+      </label>
+      <label>Heading <input name="heading" th:value="${component.heading}"></label>
+      <label>Body</label>
+      <div class="editor-toolbar" th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
+           aria-label="Rich text formatting">
+        <button type="button" data-command="toggleBold"><strong>B</strong></button>
+        <button type="button" data-command="toggleItalic"><em>I</em></button>
+        <div class="toolbar-popup-container">
+          <button type="button" data-popup-toggle="color-popup">Text color</button>
+          <div id="color-popup" class="toolbar-popup" hidden>
+            <span>Basic colors</span>
+            <span class="color-palette" aria-label="Basic text colors">
+              <button type="button" class="color-swatch" data-color="#000000" style="background: #000000" aria-label="Black"></button>
+              <button type="button" class="color-swatch" data-color="#dc3545" style="background: #dc3545" aria-label="Red"></button>
+              <button type="button" class="color-swatch" data-color="#198754" style="background: #198754" aria-label="Green"></button>
+              <button type="button" class="color-swatch" data-color="#0d6efd" style="background: #0d6efd" aria-label="Blue"></button>
+            </span>
+            <label for="text-color">Custom color</label>
+            <input type="color" id="text-color" value="#000000" title="Choose a custom text color">
+          </div>
+        </div>
+        <button type="button" data-command="unsetColor">Clear color</button>
+        <div class="toolbar-popup-container">
+          <button type="button" data-popup-toggle="heading-popup">Heading</button>
+          <div id="heading-popup" class="toolbar-popup" hidden>
+            <button type="button" class="heading-option" data-heading-level="1">Heading 1</button>
+            <button type="button" class="heading-option" data-heading-level="2">Heading 2</button>
+            <button type="button" class="heading-option" data-heading-level="3">Heading 3</button>
+            <button type="button" class="heading-option" data-heading-paragraph="true">Paragraph</button>
+          </div>
+        </div>
+        <button type="button" data-command="toggleBulletList">List</button>
+        <button type="button" data-command="toggleOrderedList">Numbered list</button>
+        <button type="button" data-command="toggleBlockquote">Quote</button>
+        <button type="button" data-command="undo">Undo</button>
+        <button type="button" data-command="redo">Redo</button>
+      </div>
+      <div id="rich-text-editor" class="rich-text-editor"
+           th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
+           th:utext="${component.body}" aria-label="Rich text content"></div>
+      <input th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
+             type="hidden" name="body" id="rich-text-body">
+      <textarea th:unless="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
+                name="body" th:text="${component.body}" aria-label="Markdown content"></textarea>
+      <label>Primary CMS asset
+        <select name="primaryAssetId">
+          <option value="">No asset</option>
+          <option th:each="asset : ${assets}" th:value="${asset.id}"
+                  th:text="${asset.name + ' (' + asset.assetType + ')'}"
+                  th:selected="${asset.id == component.primaryAssetId}">Asset</option>
+        </select>
+      </label>
+      <label>Metadata JSON <textarea name="metadataJson" th:text="${component.metadataJson}"></textarea></label>
+    </section>
+    <div class="actions">
+      <button class="primary" type="submit">Save draft</button>
+      <a th:href="${adminUrls.components}">Cancel</a>
+    </div>
+  </form>
+
+  <div class="actions" th:if="${!newComponent}">
+    <form th:action="${adminUrls.componentPublish(component.id)}" method="post">
+      <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <button class="publish">Publish</button>
+    </form>
+    <form th:action="${adminUrls.componentArchive(component.id)}" method="post">
+      <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <button class="danger">Archive</button>
+    </form>
+  </div>
+  <script th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
+          src="/js/editor-popups.js"></script>
+  <script th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
+          type="module" src="/js/tiptap-rich-text.js"></script>
+</body>
+</html>

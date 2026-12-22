@@ -19,7 +19,7 @@
 </head>
 <body>
   <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
-  <p><a th:href="${adminUrls.pages}">← Pages</a></p>
+  <p><a th:href="${adminUrls.pages}">← Pages</a> · <a th:href="${adminUrls.components}">Components</a></p>
   <h1>Assets</h1>
   <p class="muted" th:if="${message}" th:text="${message}">Message</p>
 

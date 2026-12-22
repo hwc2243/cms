@@ -1,5 +1,6 @@
 package com.github.hwc2243.cms.model.base;
 
+import com.github.hwc2243.cms.model.Page;
 import com.github.hwc2243.cms.model.PageStatus;
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -7,7 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-public interface BasePage
+public interface BasePage<PAGE>
  extends Multitenant, Serializable
 { 
   public Long getId ();
@@ -56,6 +57,10 @@ public interface BasePage
 
   public Long getOrganizationId ();
   public void setOrganizationId (Long organizationId);
+  
+
+  public PAGE getParentPage ();
+  public void setParentPage (PAGE parentPage);
   
 
 }

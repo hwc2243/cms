@@ -30,6 +30,7 @@ public class ContentManagementService {
   private final PageComponentService blockService;
   private final CmsAssetService assetService;
   private final ContentRenderer contentRenderer;
+  private final ContentComponentManagementService contentComponentService;
   private final TenantDiscriminator tenantDiscriminator;
 
   public ContentManagementService(
@@ -37,11 +38,13 @@ public class ContentManagementService {
       PageComponentService blockService,
       CmsAssetService assetService,
       ContentRenderer contentRenderer,
+      ContentComponentManagementService contentComponentService,
       TenantDiscriminator tenantDiscriminator) {
     this.pageService = pageService;
     this.blockService = blockService;
     this.assetService = assetService;
     this.contentRenderer = contentRenderer;
+    this.contentComponentService = contentComponentService;
     this.tenantDiscriminator = tenantDiscriminator;
   }
 
@@ -49,13 +52,15 @@ public class ContentManagementService {
   public PageDTO createDraft(ContentDraftRequest request, String actor)
       throws ServiceException {
     validateRequest(request);
-    if (pageService.fetchBySlug(request.slug()) != null) {
+    validateParent(null, request.parentPageId());
+    if (pageService.fetchByParentPageIdAndSlug(request.parentPageId(), request.slug()) != null) {
       throw new ServiceException("A content page already exists for slug: " + request.slug());
     }
 
     validateAssets(request.components());
     LocalDateTime now = LocalDateTime.now();
     PageDTO page = pageFromRequest(request);
+    page.setParentPageId(request.parentPageId());
     page.setOrganizationId(tenantDiscriminator.getOrganizationId());
     page.setStatus(PageStatus.DRAFT);
     page.setVersion(1);
@@ -73,13 +78,16 @@ public class ContentManagementService {
       throws ServiceException {
     validateRequest(request);
     PageDTO page = requiredPage(pageId);
-    PageDTO slugOwner = pageService.fetchBySlug(request.slug());
+    validateParent(pageId, request.parentPageId());
+    PageDTO slugOwner = pageService.fetchByParentPageIdAndSlug(
+        request.parentPageId(), request.slug());
     if (slugOwner != null && !Objects.equals(slugOwner.getId(), pageId)) {
       throw new ServiceException("A content page already exists for slug: " + request.slug());
     }
 
     validateAssets(request.components());
     page.setSlug(request.slug());
+    page.setParentPageId(request.parentPageId());
     page.setOrganizationId(tenantDiscriminator.getOrganizationId());
     page.setTitle(request.title());
     page.setSummary(request.summary());
@@ -101,11 +109,38 @@ public class ContentManagementService {
   @Cacheable(cacheNames = "publishedContent", key = "#slug")
   @Transactional(readOnly = true)
   public RenderedPage getPublishedPage(String slug) throws ServiceException {
-    PageDTO page = pageService.fetchBySlug(slug);
+    return getPublishedPageByPath(slug);
+  }
+
+  @Transactional(readOnly = true)
+  public RenderedPage getPublishedPageByPath(String path) throws ServiceException {
+    PageDTO page = resolvePublishedPage(path);
     if (page == null || page.getStatus() != PageStatus.PUBLISHED) {
       return null;
     }
     return renderPage(page, blocksFor(page.getId(), PageComponentContentState.PUBLISHED));
+  }
+
+  @Transactional(readOnly = true)
+  public PublishedPageNavigation resolvePublishedNavigation(String path)
+      throws ServiceException {
+    PageDTO page = resolvePublishedPage(path);
+    if (page == null || page.getStatus() != PageStatus.PUBLISHED) {
+      return null;
+    }
+
+    List<PageDTO> breadcrumbs = new ArrayList<>();
+    PageDTO cursor = page;
+    while (cursor != null) {
+      breadcrumbs.add(0, cursor);
+      Long parentId = cursor.getParentPageId();
+      cursor = parentId == null ? null : pageService.get(parentId);
+    }
+
+    return new PublishedPageNavigation(
+        renderPage(page, blocksFor(page.getId(), PageComponentContentState.PUBLISHED)),
+        breadcrumbs,
+        pageService.findByParentPageIdAndStatus(page.getId(), PageStatus.PUBLISHED));
   }
 
   @Transactional
@@ -151,6 +186,49 @@ public class ContentManagementService {
     return page;
   }
 
+  private PageDTO resolvePublishedPage(String path) throws ServiceException {
+    if (path == null || path.isBlank()) {
+      return null;
+    }
+
+    Long parentPageId = null;
+    PageDTO page = null;
+    for (String segment : path.split("/")) {
+      if (segment.isBlank()) {
+        continue;
+      }
+      page = pageService.fetchByParentPageIdAndSlug(parentPageId, segment);
+      if (page == null || page.getStatus() != PageStatus.PUBLISHED) {
+        return null;
+      }
+      parentPageId = page.getId();
+    }
+    return page;
+  }
+
+  private void validateParent(Long pageId, Long parentPageId) throws ServiceException {
+    if (parentPageId == null) {
+      return;
+    }
+    if (Objects.equals(pageId, parentPageId)) {
+      throw new ServiceException("A page cannot be its own parent");
+    }
+
+    PageDTO parent = requiredPage(parentPageId);
+    Set<Long> visited = new LinkedHashSet<>();
+    PageDTO cursor = parent;
+    while (cursor != null) {
+      if (!visited.add(cursor.getId())) {
+        throw new ServiceException("Page hierarchy contains a cycle");
+      }
+      if (Objects.equals(cursor.getId(), pageId)) {
+        throw new ServiceException("A page cannot be moved below one of its descendants");
+      }
+      Long ancestorId = cursor.getParentPageId();
+      cursor = ancestorId == null ? null : requiredPage(ancestorId);
+    }
+  }
+
   private void replaceComponents(Long pageId, List<PageComponentInput> inputs,
       PageComponentContentState state) throws ServiceException {
     List<PageComponentInput> blocks = inputs == null ? List.of() : inputs;
@@ -167,6 +245,7 @@ public class ContentManagementService {
       block.setSecondaryAssetIds(serializeIds(input.secondaryAssetIds()));
       block.setMetadataJson(input.metadataJson());
       block.setVisible(input.visible() == null || input.visible());
+      block.setContentComponentId(input.contentComponentId());
       block.setContentState(state);
       blockService.create(block);
     }
@@ -185,6 +264,7 @@ public class ContentManagementService {
     block.setSecondaryAssetIds(source.getSecondaryAssetIds());
     block.setMetadataJson(source.getMetadataJson());
     block.setVisible(source.getVisible());
+    block.setContentComponentId(source.getContentComponentId());
     block.setContentState(state);
     blockService.create(block);
   }
@@ -219,9 +299,12 @@ public class ContentManagementService {
     List<RenderedPageComponent> renderedBlocks = new ArrayList<>();
     List<PageComponentDTO> draftBlocks = blocksFor(page.getId(), PageComponentContentState.DRAFT);
     for (PageComponentDTO block : blocks) {
-      String html = block.getBlockType() == PageComponentBlockType.MARKDOWN
-          ? contentRenderer.markdown(block.getBody())
-          : contentRenderer.richText(block.getBody());
+      RenderedContentComponent referenced = block.getContentComponentId() == null
+          ? null : contentComponentService.getPublished(block.getContentComponentId());
+      String html = referenced != null ? referenced.html()
+          : block.getBlockType() == PageComponentBlockType.MARKDOWN
+              ? contentRenderer.markdown(block.getBody())
+              : contentRenderer.richText(block.getBody());
       List<ResolvedCmsAsset> secondary = parseIds(block.getSecondaryAssetIds()).stream()
           .map(assets::get)
           .filter(Objects::nonNull)
@@ -233,9 +316,12 @@ public class ContentManagementService {
               .orElse(null)
           : null;
       renderedBlocks.add(new RenderedPageComponent(
-          block.getId(), block.getSortOrder(), block.getBlockType(), block.getHeading(),
-          block.getBody(), html,
-          assets.get(block.getPrimaryAssetId()), secondary, block.getMetadataJson(),
+          block.getId(), block.getSortOrder(),
+          referenced == null ? block.getBlockType() : com.github.hwc2243.cms.model.PageComponentBlockType.valueOf(referenced.blockType().name()),
+          referenced == null ? block.getHeading() : referenced.heading(),
+          referenced == null ? block.getBody() : html, html,
+          referenced == null ? assets.get(block.getPrimaryAssetId()) : referenced.primaryAsset(),
+          secondary, block.getMetadataJson(),
           block.getVisible(), draft == null ? null : draft.getId(), draft != null,
           block.getContentState() == PageComponentContentState.DRAFT));
     }

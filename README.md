@@ -74,6 +74,25 @@ a `DocumentAssetUrlProvider` bean to control the public URL generated for a
 Document Library file. Page components reference CMS asset IDs, which can point
 to either a Document Library file or a validated YouTube asset.
 
+For content that belongs inside a host-managed page, create and publish a
+`ContentComponentDTO` through `ContentComponentManagementService`. Its
+`componentKey` is tenant-scoped and can then be placed in any Thymeleaf
+template with the CMS dialect:
+
+```html
+<cms:content key="site.home.intro" />
+```
+
+Only the published component for the current tenant is rendered. Markdown and
+rich text are sanitized by CMS, and a published primary image or YouTube asset
+is included when present. The generated `ContentComponentService` is also
+available for tenant-filtered CRUD and listing operations.
+
 The CMS ServiceBuilder schema is multitenant-aware through `organizationId`.
 The standalone example uses the default discriminator, organization `0`.
 Host applications should provide their own `TenantDiscriminator` bean.
+
+The reusable admin controller is `AbstractContentComponentAdminController`.
+Hosts expose it by extending it from a controller mapped to their desired admin
+URL, just as they do for the page and asset admin controllers. The standalone
+example exposes it at `/admin/components`.

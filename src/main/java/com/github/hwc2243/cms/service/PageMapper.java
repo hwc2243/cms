@@ -16,6 +16,7 @@ import org.mapstruct.SubclassMapping;
 public interface PageMapper {
 
   @Named("pageDefault")
+  @Mapping(target = "parentPageId", source = "parentPage.id")
   PageDTO toDto(PageEntity entity);
 
   @Named("pageShallow")

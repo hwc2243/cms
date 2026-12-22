@@ -1,5 +1,6 @@
 package com.github.hwc2243.cms.model.base;
 
+import com.github.hwc2243.cms.model.ContentComponent;
 import com.github.hwc2243.cms.model.Page;
 import com.github.hwc2243.cms.model.PageComponentBlockType;
 import com.github.hwc2243.cms.model.PageComponentContentState;
@@ -8,7 +9,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-public interface BasePageComponent<PAGE>
+public interface BasePageComponent<PAGE, CONTENTCOMPONENT>
  extends Multitenant, Serializable
 { 
   public Long getId ();
@@ -57,6 +58,10 @@ public interface BasePageComponent<PAGE>
 
   public PAGE getPage ();
   public void setPage (PAGE page);
+  
+
+  public CONTENTCOMPONENT getContentComponent ();
+  public void setContentComponent (CONTENTCOMPONENT contentComponent);
   
 
 }

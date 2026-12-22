@@ -14,10 +14,19 @@
     <attribute name="createdBy" type="string" />
     <attribute name="updatedBy" type="string" />
 
+    <related name="parentPage"
+             entity="page"
+             relationship="many_to_one" />
+
     <finder unique="true">
+      <finder-attribute name="parentPage" />
       <finder-attribute name="slug" />
     </finder>
     <finder>
+      <finder-attribute name="status" />
+    </finder>
+    <finder>
+      <finder-attribute name="parentPage" />
       <finder-attribute name="status" />
     </finder>
   </entity>
@@ -37,10 +46,39 @@
              entity="page"
              relationship="many_to_one" />
 
+    <related name="contentComponent"
+             entity="contentComponent"
+             relationship="many_to_one" />
+
     <finder>
       <finder-attribute name="page" />
       <finder-attribute name="contentState" />
       <finder-attribute name="sortOrder" />
+    </finder>
+  </entity>
+
+  <entity name="contentComponent" multitenant="true">
+    <attribute name="componentKey" type="string" />
+    <attribute name="title" type="string" />
+    <attribute name="blockType" type="enum" enum-values="MARKDOWN,RICH_TEXT,HERO,IMAGE_BANNER,DOCUMENT_LIST,CALLOUT,CARD_GRID,VIDEO" />
+    <attribute name="heading" type="string" />
+    <attribute name="body" type="string" />
+    <attribute name="primaryAssetId" type="long" />
+    <attribute name="secondaryAssetIds" type="string" />
+    <attribute name="metadataJson" type="string" />
+    <attribute name="status" type="enum" enum-values="DRAFT,PUBLISHED,ARCHIVED" />
+    <attribute name="version" type="int" />
+    <attribute name="createdAt" type="datetime" />
+    <attribute name="updatedAt" type="datetime" />
+    <attribute name="publishedAt" type="datetime" />
+    <attribute name="createdBy" type="string" />
+    <attribute name="updatedBy" type="string" />
+
+    <finder unique="true">
+      <finder-attribute name="componentKey" />
+    </finder>
+    <finder>
+      <finder-attribute name="status" />
     </finder>
   </entity>
 

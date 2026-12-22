@@ -5,11 +5,17 @@ public final class CmsAdminUrls {
 
   private final String pages;
   private final String assets;
+  private final String components;
   private final String siteHome;
 
   public CmsAdminUrls(String pages, String assets, String siteHome) {
+    this(pages, assets, "/admin/components", siteHome);
+  }
+
+  public CmsAdminUrls(String pages, String assets, String components, String siteHome) {
     this.pages = normalize(pages);
     this.assets = normalize(assets);
+    this.components = normalize(components);
     this.siteHome = siteHome == null || siteHome.isBlank() ? "/" : siteHome;
   }
 
@@ -23,6 +29,30 @@ public final class CmsAdminUrls {
 
   public String getAssets() {
     return assets;
+  }
+
+  public String getComponents() {
+    return components;
+  }
+
+  public String getNewComponent() {
+    return components + "/new";
+  }
+
+  public String component(Long componentId) {
+    return components + "/" + componentId;
+  }
+
+  public String componentDraft(Long componentId) {
+    return component(componentId) + "/draft";
+  }
+
+  public String componentPublish(Long componentId) {
+    return component(componentId) + "/publish";
+  }
+
+  public String componentArchive(Long componentId) {
+    return component(componentId) + "/archive";
   }
 
   public String getSiteHome() {
