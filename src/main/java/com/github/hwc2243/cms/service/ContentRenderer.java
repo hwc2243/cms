@@ -20,6 +20,8 @@ public class ContentRenderer {
 
   private static final Pattern SAFE_COLOR = Pattern.compile(
       "(?i)(?:^|;)\\s*color\\s*:\\s*(#[0-9a-f]{3,8}|rgb\\(\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*\\)|rgba\\(\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*(?:0|1|0?\\.\\d+)\\s*\\))\\s*(?:;|$)");
+  private static final Pattern SAFE_TEXT_ALIGN = Pattern.compile(
+      "(?i)(?:^|;)\\s*text-align\\s*:\\s*(left|center|right|justify)\\s*(?:;|$)");
 
   private final Parser markdownParser;
   private final HtmlRenderer markdownRenderer;
@@ -62,13 +64,21 @@ public class ContentRenderer {
     for (Element element : document.body().getAllElements()) {
       String style = element.attr("style");
       element.removeAttr("style");
+      StringBuilder safeStyle = new StringBuilder();
+      Matcher textAlign = SAFE_TEXT_ALIGN.matcher(style);
+      if (textAlign.find()) {
+        safeStyle.append("text-align: ").append(textAlign.group(1));
+      }
       if (!"span".equals(element.normalName())) {
+        if (safeStyle.length() > 0) element.attr("style", safeStyle.toString());
         continue;
       }
       Matcher color = SAFE_COLOR.matcher(style);
       if (color.find()) {
-        element.attr("style", "color: " + color.group(1));
+        if (safeStyle.length() > 0) safeStyle.append("; ");
+        safeStyle.append("color: ").append(color.group(1));
       }
+      if (safeStyle.length() > 0) element.attr("style", safeStyle.toString());
     }
     return document.body().html();
   }

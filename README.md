@@ -88,6 +88,14 @@ rich text are sanitized by CMS, and a published primary image or YouTube asset
 is included when present. The generated `ContentComponentService` is also
 available for tenant-filtered CRUD and listing operations.
 
+Users authorized by `CmsAdminAuthorization` for `MANAGE_CONTENT_COMPONENTS`
+see an Edit action when hovering over or focusing a `<cms:content>` block.
+The link uses `cms.adminComponentsPath` (default `/admin/components`) and opens
+the shared component editor; changes affect every use of that component.
+Touch devices display the action without requiring hover. The tag includes
+its own stylesheet, so host templates need no additional markup. Users denied
+by the host policy receive the published content without editing controls.
+
 The CMS ServiceBuilder schema is multitenant-aware through `organizationId`.
 The standalone example uses the default discriminator, organization `0`.
 Host applications should provide their own `TenantDiscriminator` bean.

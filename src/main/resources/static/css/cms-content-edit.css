@@ -1,0 +1,42 @@
+/* These styles accompany authorized cms:content blocks, even in host-owned layouts. */
+.cms-content-editable {
+  position: relative;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+}
+.cms-content-editable:hover,
+.cms-content-editable:focus-within {
+  outline-color: #4656c8;
+}
+.cms-content-editable > .cms-content-edit-action {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .35rem .65rem;
+  border: 1px solid #4656c8;
+  border-radius: .25rem;
+  background: #fff;
+  color: #3545b5;
+  font: 600 .875rem/1.5 system-ui, sans-serif;
+  text-decoration: none;
+  visibility: hidden;
+}
+.cms-content-editable:hover > .cms-content-edit-action,
+.cms-content-editable:focus-within > .cms-content-edit-action {
+  visibility: visible;
+}
+.cms-content-editable > .cms-content-edit-action:focus-visible {
+  outline: 2px solid #4656c8;
+  outline-offset: 2px;
+}
+@media (hover: none) {
+  .cms-content-editable > .cms-content-edit-action { visibility: visible; }
+}
+@media print {
+  .cms-content-editable { outline: none; }
+  .cms-content-editable > .cms-content-edit-action { display: none; }
+}

@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Edit content · <span th:text="${page.title}">CMS Example</span></title>
+  <link rel="stylesheet" href="/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/cms-rich-text.css">
   <style>
     body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 3rem auto; max-width: 60rem; padding: 0 1rem; }
     textarea { box-sizing: border-box; font: 1rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 22rem; padding: 1rem; width: 100%; }
@@ -25,6 +27,7 @@
     .publish { background: #287b42; color: white; }
     .cancel { background: #eee; color: #222; }
   </style>
+  <link rel="stylesheet" th:href="@{/css/cms-rich-text.css}">
 </head>
 <body>
   <h1 th:text="${richText ? 'Edit Rich Text' : 'Edit Markdown'}">Edit Content</h1>
@@ -32,45 +35,8 @@
 
   <form method="post" action="/edit">
     <input type="hidden" name="blockId" th:value="${block.id}">
-    <div class="editor-toolbar" th:if="${richText}" aria-label="Rich text formatting">
-      <button type="button" data-command="toggleBold"><strong>B</strong></button>
-      <button type="button" data-command="toggleItalic"><em>I</em></button>
-      <div class="toolbar-popup-container">
-        <button type="button" data-popup-toggle="color-popup">Text color</button>
-        <div id="color-popup" class="toolbar-popup" hidden>
-          <span>Basic colors</span>
-          <span class="color-palette" aria-label="Basic text colors">
-            <button type="button" class="color-swatch" data-color="#000000" style="background: #000000" aria-label="Black"></button>
-            <button type="button" class="color-swatch" data-color="#6c757d" style="background: #6c757d" aria-label="Gray"></button>
-            <button type="button" class="color-swatch" data-color="#dc3545" style="background: #dc3545" aria-label="Red"></button>
-            <button type="button" class="color-swatch" data-color="#fd7e14" style="background: #fd7e14" aria-label="Orange"></button>
-            <button type="button" class="color-swatch" data-color="#ffc107" style="background: #ffc107" aria-label="Yellow"></button>
-            <button type="button" class="color-swatch" data-color="#198754" style="background: #198754" aria-label="Green"></button>
-            <button type="button" class="color-swatch" data-color="#0d6efd" style="background: #0d6efd" aria-label="Blue"></button>
-            <button type="button" class="color-swatch" data-color="#6f42c1" style="background: #6f42c1" aria-label="Purple"></button>
-          </span>
-          <label for="text-color">Custom color</label>
-          <input type="color" id="text-color" value="#000000" title="Choose a custom text color" aria-label="Choose a custom text color">
-        </div>
-      </div>
-      <button type="button" data-command="unsetColor">Clear color</button>
-      <div class="toolbar-popup-container">
-        <button type="button" data-popup-toggle="heading-popup">Heading</button>
-        <div id="heading-popup" class="toolbar-popup" hidden>
-          <button type="button" class="heading-option" data-heading-level="1">Heading 1</button>
-          <button type="button" class="heading-option" data-heading-level="2">Heading 2</button>
-          <button type="button" class="heading-option" data-heading-level="3">Heading 3</button>
-          <button type="button" class="heading-option" data-heading-level="4">Heading 4</button>
-          <button type="button" class="heading-option" data-heading-level="5">Heading 5</button>
-          <button type="button" class="heading-option" data-heading-level="6">Heading 6</button>
-          <button type="button" class="heading-option" data-heading-paragraph="true">Paragraph</button>
-        </div>
-      </div>
-      <button type="button" data-command="toggleBulletList">List</button>
-      <button type="button" data-command="toggleOrderedList">Numbered list</button>
-      <button type="button" data-command="toggleBlockquote">Quote</button>
-      <button type="button" data-command="undo">Undo</button>
-      <button type="button" data-command="redo">Redo</button>
+    <div th:if="${richText}">
+      <th:block th:replace="~{cms/fragments/rich-text-toolbar :: toolbar}"></th:block>
     </div>
     <div id="rich-text-editor" class="rich-text-editor" th:if="${richText}"
          th:utext="${editorBody}" aria-label="Rich text content"></div>
@@ -98,7 +64,6 @@
         : (richTextBody ? richTextBody.value : markdownBody.value);
     });
   </script>
-  <script th:if="${richText}" src="/js/editor-popups.js"></script>
   <script th:if="${richText}" type="module" src="/js/tiptap-rich-text.js"></script>
 </body>
 </html>

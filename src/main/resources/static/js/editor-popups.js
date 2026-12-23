@@ -25,13 +25,13 @@ document.querySelectorAll('[data-color]').forEach((swatch) => {
     if (picker) {
       picker.value = color;
     }
-    document.querySelector('#color-popup').hidden = true;
+    swatch.closest('.toolbar-popup').hidden = true;
   });
 });
 
 document.querySelector('#text-color')?.addEventListener('input', (event) => {
   window.cmsRichTextEditor?.chain().focus().setColor(event.target.value).run();
-  document.querySelector('#color-popup').hidden = true;
+    event.target.closest('.toolbar-popup').hidden = true;
 });
 
 document.querySelectorAll('[data-heading-level]').forEach((button) => {
@@ -39,13 +39,13 @@ document.querySelectorAll('[data-heading-level]').forEach((button) => {
     window.cmsRichTextEditor?.chain().focus()
       .toggleHeading({ level: Number(button.dataset.headingLevel) })
       .run();
-    document.querySelector('#heading-popup').hidden = true;
+    button.closest('.toolbar-popup').hidden = true;
   });
 });
 
 document.querySelector('[data-heading-paragraph]')?.addEventListener('click', () => {
   window.cmsRichTextEditor?.chain().focus().setParagraph().run();
-  document.querySelector('#heading-popup').hidden = true;
+  document.querySelector('[data-heading-paragraph]')?.closest('.toolbar-popup').hidden = true;
 });
 
 document.addEventListener('click', (event) => {

@@ -30,6 +30,8 @@
     .rich-text-editor:focus { border-color: #4656c8; box-shadow: 0 0 0 .2rem #4656c833; outline: 0; }
     .rich-text-editor p:first-child { margin-top: 0; }
   </style>
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.min.css}">
+  <link rel="stylesheet" th:href="@{/css/cms-rich-text.css}">
 </head>
 <body>
   <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
@@ -59,39 +61,8 @@
       </label>
       <label>Heading <input name="heading" th:value="${component.heading}"></label>
       <label>Body</label>
-      <div class="editor-toolbar" th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
-           aria-label="Rich text formatting">
-        <button type="button" data-command="toggleBold"><strong>B</strong></button>
-        <button type="button" data-command="toggleItalic"><em>I</em></button>
-        <div class="toolbar-popup-container">
-          <button type="button" data-popup-toggle="color-popup">Text color</button>
-          <div id="color-popup" class="toolbar-popup" hidden>
-            <span>Basic colors</span>
-            <span class="color-palette" aria-label="Basic text colors">
-              <button type="button" class="color-swatch" data-color="#000000" style="background: #000000" aria-label="Black"></button>
-              <button type="button" class="color-swatch" data-color="#dc3545" style="background: #dc3545" aria-label="Red"></button>
-              <button type="button" class="color-swatch" data-color="#198754" style="background: #198754" aria-label="Green"></button>
-              <button type="button" class="color-swatch" data-color="#0d6efd" style="background: #0d6efd" aria-label="Blue"></button>
-            </span>
-            <label for="text-color">Custom color</label>
-            <input type="color" id="text-color" value="#000000" title="Choose a custom text color">
-          </div>
-        </div>
-        <button type="button" data-command="unsetColor">Clear color</button>
-        <div class="toolbar-popup-container">
-          <button type="button" data-popup-toggle="heading-popup">Heading</button>
-          <div id="heading-popup" class="toolbar-popup" hidden>
-            <button type="button" class="heading-option" data-heading-level="1">Heading 1</button>
-            <button type="button" class="heading-option" data-heading-level="2">Heading 2</button>
-            <button type="button" class="heading-option" data-heading-level="3">Heading 3</button>
-            <button type="button" class="heading-option" data-heading-paragraph="true">Paragraph</button>
-          </div>
-        </div>
-        <button type="button" data-command="toggleBulletList">List</button>
-        <button type="button" data-command="toggleOrderedList">Numbered list</button>
-        <button type="button" data-command="toggleBlockquote">Quote</button>
-        <button type="button" data-command="undo">Undo</button>
-        <button type="button" data-command="redo">Redo</button>
+      <div th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}">
+        <th:block th:replace="~{cms/fragments/rich-text-toolbar :: toolbar}"></th:block>
       </div>
       <div id="rich-text-editor" class="rich-text-editor"
            th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
@@ -126,8 +97,6 @@
       <button class="danger">Archive</button>
     </form>
   </div>
-  <script th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
-          src="/js/editor-popups.js"></script>
   <script th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
           type="module" src="/js/tiptap-rich-text.js"></script>
 </body>

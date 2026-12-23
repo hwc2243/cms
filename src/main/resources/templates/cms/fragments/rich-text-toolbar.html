@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <div th:fragment="toolbar" class="editor-toolbar" aria-label="Rich text formatting">
+    <section class="editor-toolbar-section" aria-label="Font">
+      <button type="button" data-command="toggleBold" title="Bold" aria-label="Bold"><i class="bi bi-type-bold"></i></button>
+      <button type="button" data-command="toggleItalic" title="Italic" aria-label="Italic"><i class="bi bi-type-italic"></i></button>
+      <button type="button" data-command="toggleUnderline" title="Underline" aria-label="Underline"><i class="bi bi-type-underline"></i></button>
+      <button type="button" data-command="toggleStrike" title="Strikethrough" aria-label="Strikethrough"><i class="bi bi-type-strikethrough"></i></button>
+      <button type="button" data-command="toggleCode" title="Inline code" aria-label="Inline code"><i class="bi bi-code"></i></button>
+      <div class="toolbar-popup-container">
+        <button type="button" class="color-button" data-popup-toggle="color-popup" title="Text color" aria-label="Text color"><span aria-hidden="true">A</span><span class="color-underline"></span><i class="bi bi-chevron-down" style="font-size:.55rem" aria-hidden="true"></i></button>
+        <div id="color-popup" class="toolbar-popup" hidden>
+          <span>Text color</span>
+          <span class="color-palette" aria-label="Basic text colors">
+            <button type="button" class="color-swatch" data-color="#000000" style="background:#000000" aria-label="Black"></button>
+            <button type="button" class="color-swatch" data-color="#dc3545" style="background:#dc3545" aria-label="Red"></button>
+            <button type="button" class="color-swatch" data-color="#198754" style="background:#198754" aria-label="Green"></button>
+            <button type="button" class="color-swatch" data-color="#0d6efd" style="background:#0d6efd" aria-label="Blue"></button>
+            <button type="button" class="color-swatch" data-color="#6c757d" style="background:#6c757d" aria-label="Gray"></button>
+            <button type="button" class="color-swatch" data-color="#fd7e14" style="background:#fd7e14" aria-label="Orange"></button>
+            <button type="button" class="color-swatch" data-color="#ffc107" style="background:#ffc107" aria-label="Yellow"></button>
+            <button type="button" class="color-swatch" data-color="#6f42c1" style="background:#6f42c1" aria-label="Purple"></button>
+          </span>
+          <label for="text-color">Custom color</label>
+          <input type="color" id="text-color" value="#000000" title="Choose a custom text color" aria-label="Choose a custom text color">
+          <button type="button" data-command="unsetColor"><i class="bi bi-eraser"></i> Clear color</button>
+        </div>
+      </div>
+      <span class="editor-toolbar-label">Font</span>
+    </section>
+    <section class="editor-toolbar-section" aria-label="Paragraph">
+      <button type="button" data-command="toggleBulletList" title="Bullet list" aria-label="Bullet list"><i class="bi bi-list-ul"></i></button>
+      <button type="button" data-command="toggleOrderedList" title="Numbered list" aria-label="Numbered list"><i class="bi bi-list-ol"></i></button>
+      <button type="button" data-align="left" title="Align left" aria-label="Align left"><i class="bi bi-text-left"></i></button>
+      <button type="button" data-align="center" title="Align center" aria-label="Align center"><i class="bi bi-text-center"></i></button>
+      <button type="button" data-align="right" title="Align right" aria-label="Align right"><i class="bi bi-text-right"></i></button>
+      <button type="button" data-align="justify" title="Justify" aria-label="Justify"><i class="bi bi-justify"></i></button>
+      <button type="button" data-command="toggleBlockquote" title="Block quote" aria-label="Block quote"><i class="bi bi-blockquote-left"></i></button>
+      <span class="editor-toolbar-label">Paragraph</span>
+    </section>
+    <section class="editor-toolbar-section" aria-label="Styles">
+      <button type="button" class="style-tile" data-heading-paragraph="true" title="Normal paragraph"><span>AaBbCc</span><small>Normal</small></button>
+      <button type="button" class="style-tile" data-heading-level="1" title="Heading 1"><span>AaBbCc</span><small>Heading 1</small></button>
+      <button type="button" class="style-tile" data-heading-level="2" title="Heading 2"><span>AaBbCc</span><small>Heading 2</small></button>
+      <button type="button" class="style-tile" data-heading-level="3" title="Heading 3"><span>AaBbCc</span><small>Heading 3</small></button>
+      <span class="editor-toolbar-label">Styles</span>
+    </section>
+    <section class="editor-toolbar-section" aria-label="History">
+      <button type="button" data-command="undo" title="Undo" aria-label="Undo"><i class="bi bi-arrow-counterclockwise"></i></button>
+      <button type="button" data-command="redo" title="Redo" aria-label="Redo"><i class="bi bi-arrow-clockwise"></i></button>
+      <span class="editor-toolbar-label">History</span>
+    </section>
+  </div>
+</body>
+</html>
