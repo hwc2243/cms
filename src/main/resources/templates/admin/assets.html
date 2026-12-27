@@ -6,12 +6,13 @@
   <title>Assets · CMS</title>
   <th:block th:replace="~{cms/fragments/layout :: adminHead}"></th:block>
   <link rel="stylesheet" th:href="@{/css/cms-assets.css}">
+  <link rel="stylesheet" th:href="@{/css/cms-admin-list.css}">
   <th:block th:replace="~{cms/fragments/asset-list :: listHead}"></th:block>
 </head>
 <body>
   <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
-  <main class="cms-assets">
-    <header class="asset-actions">
+  <main class="cms-assets cms-admin-list">
+    <header class="cms-list-toolbar">
       <h1>Assets</h1>
       <details class="asset-add">
         <summary>Add asset</summary>
@@ -22,6 +23,7 @@
       </details>
       <a th:href="${adminUrls.pages}">Pages</a>
       <a th:href="${adminUrls.components}">Components</a>
+      <a th:href="${adminUrls.siteHome}">View site</a>
     </header>
     <p role="status" th:if="${message}" th:text="${message}"></p>
     <p class="asset-error" role="alert" th:if="${error}" th:text="${error}"></p>
@@ -48,6 +50,7 @@
       </table>
     </div>
   </main>
+  <script th:src="@{/js/cms-assets.js}"></script>
   <th:block th:replace="~{cms/fragments/asset-list :: listScripts}"></th:block>
 </body>
 </html>

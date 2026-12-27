@@ -5,23 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Content components · CMS</title>
   <th:block th:replace="~{cms/fragments/layout :: adminHead}"></th:block>
-  <style>
-    body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 76rem; padding: 0 1rem; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border-bottom: 1px solid #ddd; padding: .7rem; text-align: left; vertical-align: top; }
-    .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-    a, button { border: 0; border-radius: .3rem; display: inline-block; padding: .55rem .8rem; text-decoration: none; }
-    .primary { background: #4656c8; color: white; }
-    .muted { color: #666; }
-    .pill { background: #eef0f7; border-radius: 1rem; display: inline-block; margin: .1rem .2rem .1rem 0; padding: .15rem .5rem; }
-    .section { margin-top: 2rem; }
-  </style>
+  <link rel="stylesheet" th:href="@{/css/cms-admin-list.css}">
   <th:block th:replace="~{cms/fragments/component-list :: listHead}"></th:block>
 </head>
 <body>
   <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
-  <header class="actions">
-    <h1 style="margin-right:auto">Content components</h1>
+  <main class="cms-admin-list">
+  <header class="cms-list-toolbar">
+    <h1>Content components</h1>
     <a class="primary" th:href="${adminUrls.newComponent}">New component</a>
     <a th:href="${adminUrls.pages}">Pages</a>
     <a th:href="${adminUrls.assets}">Assets</a>
@@ -69,6 +60,7 @@
     </table>
     <p class="muted" th:if="${#lists.isEmpty(pageComponents)}">No inline page components.</p>
   </section>
+  </main>
   <th:block th:replace="~{cms/fragments/component-list :: listScripts}"></th:block>
 </body>
 </html>

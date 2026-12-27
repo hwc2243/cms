@@ -13,7 +13,7 @@
 
 	<groupId>com.github.hwc2243</groupId>
 	<artifactId>cms</artifactId>
-	<version>0.0.11</version>
+	<version>0.0.14</version>
 	<name>cms</name>
 	<description>Reusable Spring Boot content management module</description>
 

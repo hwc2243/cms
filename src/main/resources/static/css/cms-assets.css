@@ -1,4 +1,4 @@
-.cms-assets { max-width: 76rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
+.cms-assets:not(.cms-admin-list) { max-width: 76rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
 .cms-assets .asset-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
 .cms-assets h1 { margin-right: auto; }
 .cms-assets .asset-add { position: relative; }

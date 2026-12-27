@@ -244,6 +244,19 @@ contentManagementService.publishPage(page.getId(), actor);
 
 ## Optional component-list enhancements
 
+Pages, Assets, and Content Components use the same `.cms-admin-list` content
+wrapper and `/css/cms-admin-list.css` styles. Hosts can control all three list
+widths through their theme; for example:
+
+```css
+.cms-admin-list {
+  --cms-admin-list-max-width: none;
+}
+```
+
+CMS defaults to a centered `76rem` content area. These styles are loaded by
+each list template, independently of the host's `adminHead` fragment.
+
 To add a host-specific table library, provide
 `templates/cms/fragments/component-list.html` in the host application with
 the following fragments:
@@ -262,6 +275,11 @@ The Assets list follows the same pattern: override
 Its table ID is `cms-assets-table`; the last column contains actions. The table
 is omitted when there are no assets. USMA supplies Bootstrap DataTables through
 these hooks, while CMS retains plain tables by default.
+
+The Pages list also provides `listHead` and `listScripts` through
+`templates/cms/fragments/page-list.html`. Its table ID is `cms-pages-table`,
+and its last column contains actions. USMA initializes this table with search,
+pagination, and ascending Title ordering; CMS's default hooks remain empty.
 
 Asset administration includes an Add asset dropdown with separate YouTube and
 Document Library forms, and per-asset edit and delete actions. The existing

@@ -57,7 +57,8 @@ class CmsApplicationTest {
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Pages")))
         .andExpect(content().string(containsString("CMS Example")))
-        .andExpect(content().string(containsString("New page")));
+        .andExpect(content().string(containsString("New page")))
+        .andExpect(content().string(containsString("id=\"cms-pages-table\"")));
   }
 
   @Test

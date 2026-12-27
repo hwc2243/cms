@@ -1,0 +1,44 @@
+/* Shared list shell. Hosts can set --cms-admin-list-max-width in their theme. */
+.cms-admin-list {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--cms-admin-list-max-width, 76rem);
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+.cms-admin-list > .cms-list-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+.cms-admin-list > .cms-list-toolbar h1 { margin: 0 auto 0 0; }
+.cms-admin-list > .cms-list-toolbar > a,
+.cms-admin-list .asset-add > summary {
+  display: inline-block;
+  border: 0;
+  border-radius: .3rem;
+  padding: .55rem .8rem;
+  text-decoration: none;
+}
+.cms-admin-list .primary,
+.cms-admin-list .asset-add > summary { background: #4656c8; color: white; }
+.cms-admin-list .asset-add > summary::after { content: ' ▾'; }
+.cms-admin-list table { border-collapse: collapse; width: 100%; }
+.cms-admin-list th, .cms-admin-list td {
+  border-bottom: 1px solid #ddd;
+  padding: .7rem;
+  text-align: left;
+  vertical-align: top;
+}
+.cms-admin-list .muted { color: #666; }
+.cms-admin-list .section { margin-top: 2rem; }
+.cms-admin-list .pill {
+  background: #eef0f7;
+  border-radius: 1rem;
+  display: inline-block;
+  margin: .1rem .2rem .1rem 0;
+  padding: .15rem .5rem;
+}
