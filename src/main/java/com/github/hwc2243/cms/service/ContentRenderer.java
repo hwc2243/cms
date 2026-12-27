@@ -58,7 +58,9 @@ public class ContentRenderer {
     if (html == null || html.isBlank()) {
       return "";
     }
-    String cleaned = Jsoup.clean(html, "", safelist, new Document.OutputSettings()
+    // A validation base lets Jsoup check relative links against the protocol
+    // allowlist. preserveRelativeLinks keeps the authored path in the output.
+    String cleaned = Jsoup.clean(html, "https://cms.invalid/", safelist, new Document.OutputSettings()
         .prettyPrint(false));
     Document document = Jsoup.parseBodyFragment(cleaned);
     for (Element element : document.body().getAllElements()) {

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${asset.id == null ? 'Add asset · CMS' : 'Edit asset · CMS'}">Asset · CMS</title>
+  <th:block th:replace="~{cms/fragments/layout :: adminHead}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/cms-assets.css}">
+</head>
+<body>
+  <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
+  <main class="cms-assets" th:with="youtube=${asset.assetType.name() == 'YOUTUBE_VIDEO'}">
+    <header class="asset-actions">
+      <h1 th:text="${(asset.id == null ? 'Add ' : 'Edit ') + (youtube ? 'YouTube asset' : 'Document Library asset')}">Edit asset</h1>
+      <a th:href="${adminUrls.assets}">All assets</a>
+    </header>
+    <p class="asset-error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <form class="asset-editor" method="post"
+          th:action="${asset.id != null ? adminUrls.asset(asset.id) : (youtube ? adminUrls.youtubeAsset() : adminUrls.documentAsset())}">
+      <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label for="asset-name">Name</label>
+      <input id="asset-name" name="name" th:required="${youtube}" th:value="${asset.name}">
+      <p th:unless="${youtube}">Leave the name blank to use the document's filename.</p>
+      <label for="asset-description">Description</label>
+      <textarea id="asset-description" name="description" th:text="${asset.description}"></textarea>
+      <th:block th:if="${youtube}">
+        <label for="asset-url">YouTube URL</label>
+        <input id="asset-url" name="url" type="url" required th:value="${asset.externalUrl}">
+      </th:block>
+      <th:block th:unless="${youtube}">
+        <label for="asset-document">Document Library file</label>
+        <select id="asset-document" name="documentId" required>
+          <option value="">Choose a document</option>
+          <option th:each="document : ${documentFiles}" th:value="${document.id}"
+                  th:selected="${document.id == asset.documentId}"
+                  th:text="${document.name + ' (ID ' + document.id + ', ' + document.mimeType + ')'}">Document</option>
+        </select>
+        <p th:if="${#lists.isEmpty(documentFiles)}">No files are available. Add a file in Document Library first.</p>
+      </th:block>
+      <p th:if="${asset.id != null}">Changes affect every page or component using this asset.</p>
+      <div class="asset-actions">
+        <button type="submit" th:text="${asset.id == null ? 'Create asset' : 'Save changes'}">Save changes</button>
+        <a th:href="${adminUrls.assets}">Cancel</a>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

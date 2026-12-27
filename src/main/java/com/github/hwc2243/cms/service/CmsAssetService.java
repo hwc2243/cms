@@ -30,16 +30,22 @@ public class CmsAssetService {
   private final DocumentFileService documentFileService;
   private final DocumentAssetUrlProvider documentUrlProvider;
   private final TenantDiscriminator tenantDiscriminator;
+  private final PageComponentService pageComponents;
+  private final ContentComponentService contentComponents;
 
   public CmsAssetService(
       AssetService assetService,
       DocumentFileService documentFileService,
       ObjectProvider<DocumentAssetUrlProvider> documentUrlProvider,
-      TenantDiscriminator tenantDiscriminator) {
+      TenantDiscriminator tenantDiscriminator,
+      PageComponentService pageComponents,
+      ContentComponentService contentComponents) {
     this.assetService = assetService;
     this.documentFileService = documentFileService;
     this.documentUrlProvider = documentUrlProvider.getIfAvailable(() -> document -> null);
     this.tenantDiscriminator = tenantDiscriminator;
+    this.pageComponents = pageComponents;
+    this.contentComponents = contentComponents;
   }
 
   @Transactional
@@ -83,6 +89,63 @@ public class CmsAssetService {
     asset.setCreatedBy(actor);
     asset.setUpdatedBy(actor);
     return assetService.create(asset);
+  }
+
+  @Transactional(rollbackFor = Exception.class)
+  public AssetDTO updateAsset(Long id, String name, String description, String url,
+      Long documentId, String actor) throws ServiceException {
+    AssetDTO asset = requiredAsset(id);
+    if (asset.getAssetType() == AssetAssetType.YOUTUBE_VIDEO) {
+      String videoId = youtubeVideoId(url);
+      if (name == null || name.isBlank()) throw new ServiceException("Asset name is required");
+      asset.setName(name.trim());
+      asset.setExternalUrl(url.trim());
+      asset.setExternalId(videoId);
+    } else if (asset.getAssetType() == AssetAssetType.DOCUMENT) {
+      DocumentFileDTO document = documentFile(documentId);
+      if (document == null) throw new ServiceException("Document file not found: " + documentId);
+      asset.setDocumentId(documentId);
+      asset.setName(name == null || name.isBlank() ? document.getName() : name.trim());
+    } else {
+      throw new ServiceException("Unsupported asset type");
+    }
+    asset.setDescription(description);
+    asset.setUpdatedAt(java.time.LocalDateTime.now());
+    asset.setUpdatedBy(actor);
+    return assetService.update(asset);
+  }
+
+  /** Deletes CMS metadata only; Document Library files remain intact. */
+  @Transactional(rollbackFor = Exception.class)
+  public void deleteAsset(Long id) throws ServiceException {
+    requiredAsset(id);
+    for (var block : pageComponents.findAll()) {
+      if (references(id, block.getPrimaryAssetId(), block.getSecondaryAssetIds())) {
+        throw new ServiceException("This asset is used by a page component. Remove its references before deleting it.");
+      }
+    }
+    for (var block : contentComponents.findAll()) {
+      if (references(id, block.getPrimaryAssetId(), block.getSecondaryAssetIds())) {
+        throw new ServiceException("This asset is used by content component " + block.getComponentKey()
+            + ". Remove its references before deleting it.");
+      }
+    }
+    assetService.delete(id);
+  }
+
+  private AssetDTO requiredAsset(Long id) throws ServiceException {
+    AssetDTO asset = assetService.get(id);
+    if (asset == null) throw new ServiceException("CMS asset not found: " + id);
+    return asset;
+  }
+
+  private boolean references(Long id, Long primary, String secondary) {
+    if (id.equals(primary)) return true;
+    if (secondary == null || secondary.isBlank()) return false;
+    for (String token : secondary.replace("[", "").replace("]", "").split(",")) {
+      if (id.toString().equals(token.trim())) return true;
+    }
+    return false;
   }
 
   public String youtubeVideoId(String value) throws ServiceException {

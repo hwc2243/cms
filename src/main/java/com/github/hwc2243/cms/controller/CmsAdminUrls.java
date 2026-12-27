@@ -83,6 +83,14 @@ public final class CmsAdminUrls {
     return assets + "/youtube";
   }
 
+  public String newYoutubeAsset() { return youtubeAsset() + "/new"; }
+
+  public String newDocumentAsset() { return documentAsset() + "/new"; }
+
+  public String asset(Long id) { return assets + "/" + id; }
+
+  public String assetDelete(Long id) { return asset(id) + "/delete"; }
+
   public String documentAsset() {
     return assets + "/document";
   }

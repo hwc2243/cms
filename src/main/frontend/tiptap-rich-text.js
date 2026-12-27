@@ -3,6 +3,7 @@ import StarterKit from '@tiptap/starter-kit';
 import TextStyle from '@tiptap/extension-text-style';
 import Color from '@tiptap/extension-color';
 import { Extension } from '@tiptap/core';
+import { CmsLink, isSafeLinkUrl } from './link';
 
 const TextAlign = Extension.create({
   name: 'textAlign',
@@ -64,8 +65,16 @@ if (editorElement && bodyElement && form) {
 
   const editor = new Editor({
     element: editorElement,
-    extensions: [StarterKit, TextStyle, Color, TextAlign],
+    extensions: [StarterKit, TextStyle, Color, TextAlign, CmsLink],
     content: initialContent,
+    editorProps: {
+      handleDOMEvents: {
+        click: (_view, event) => {
+          if (event.target.closest('a')) event.preventDefault();
+          return false;
+        },
+      },
+    },
   });
 
   document.querySelectorAll('[data-align]').forEach((button) => {
@@ -76,6 +85,9 @@ if (editorElement && bodyElement && form) {
   window.cmsRichTextEditor = editor;
 
   const toolbar = document.querySelector('.editor-toolbar');
+  const linkInput = toolbar?.querySelector('#cms-link-url');
+  const linkError = toolbar?.querySelector('#cms-link-error');
+  let linkSelection;
   const closePopups = () => toolbar?.querySelectorAll('.toolbar-popup').forEach((popup) => {
     popup.hidden = true;
     toolbar.querySelector(`[aria-controls="${popup.id}"]`)?.setAttribute('aria-expanded', 'false');
@@ -92,6 +104,13 @@ if (editorElement && bodyElement && form) {
       closePopups();
       popup.hidden = !open;
       button.setAttribute('aria-expanded', String(open));
+      if (open && popup.id === 'link-popup') {
+        const { from, to } = editor.state.selection;
+        linkSelection = { from, to };
+        linkInput.value = editor.getAttributes('link').href || '';
+        linkError.textContent = '';
+        linkInput.focus();
+      }
     });
   });
   const setColor = (color) => {
@@ -108,19 +127,44 @@ if (editorElement && bodyElement && form) {
   toolbar?.querySelector('input[type="color"]')?.addEventListener('input', (event) => {
     setColor(event.target.value);
   });
-  toolbar?.querySelectorAll('[data-heading-level]').forEach((button) => {
-    button.addEventListener('click', () => {
-      editor.chain().focus().setHeading({ level: Number(button.dataset.headingLevel) }).run();
-    });
+  toolbar?.querySelector('[data-text-style]')?.addEventListener('change', (event) => {
+    const chain = editor.chain().focus();
+    if (event.target.value === 'paragraph') chain.setParagraph().run();
+    else chain.setHeading({ level: Number(event.target.value) }).run();
   });
-  toolbar?.querySelector('[data-heading-paragraph]')?.addEventListener('click', () => {
-    editor.chain().focus().setParagraph().run();
+  const applyLink = () => {
+    const href = linkInput.value.trim();
+    if (!isSafeLinkUrl(href)) {
+      linkError.textContent = 'Enter a web URL, email link (mailto:), or relative page path.';
+      return;
+    }
+    const chain = editor.chain().focus().setTextSelection(linkSelection).extendMarkRange('link');
+    if (linkSelection.from === linkSelection.to && !editor.isActive('link')) {
+      chain.insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] }).run();
+    } else {
+      chain.setLink({ href }).run();
+    }
+    closePopups();
+  };
+  toolbar?.querySelector('[data-link-apply]')?.addEventListener('click', applyLink);
+  toolbar?.querySelector('[data-link-remove]')?.addEventListener('click', () => {
+    editor.chain().focus().setTextSelection(linkSelection).extendMarkRange('link').unsetLink().run();
+    closePopups();
+  });
+  linkInput?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      applyLink();
+    }
   });
   document.addEventListener('click', (event) => {
     if (!event.target.closest('.toolbar-popup-container')) closePopups();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closePopups();
+    if (event.key === 'Escape' && toolbar?.contains(event.target)) {
+      closePopups();
+      editor.commands.focus();
+    }
   });
   const refreshToolbar = () => {
     toolbar?.querySelectorAll('[data-command], [data-align], [data-heading-level], [data-heading-paragraph]').forEach((button) => {
@@ -132,6 +176,11 @@ if (editorElement && bodyElement && form) {
       button.setAttribute('aria-pressed', String(active));
     });
     toolbar?.style.setProperty('--cms-text-color', editor.getAttributes('textStyle').color || '#000');
+    const styleSelect = toolbar?.querySelector('[data-text-style]');
+    if (styleSelect) styleSelect.value = editor.isActive('heading')
+      ? String(editor.getAttributes('heading').level) : 'paragraph';
+    const linkButton = toolbar?.querySelector('[data-popup-toggle="link-popup"]');
+    linkButton?.classList.toggle('is-active', editor.isActive('link'));
   };
   editor.on('transaction', refreshToolbar);
   refreshToolbar();

@@ -16,6 +16,7 @@
     .pill { background: #eef0f7; border-radius: 1rem; display: inline-block; margin: .1rem .2rem .1rem 0; padding: .15rem .5rem; }
     .section { margin-top: 2rem; }
   </style>
+  <th:block th:replace="~{cms/fragments/component-list :: listHead}"></th:block>
 </head>
 <body>
   <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
@@ -31,7 +32,7 @@
   <section class="section">
     <h2>Reusable components</h2>
     <p class="muted" th:if="${#lists.isEmpty(components)}">No content components have been created.</p>
-    <table th:if="${!#lists.isEmpty(components)}">
+    <table id="cms-content-components-table" th:if="${!#lists.isEmpty(components)}">
       <thead><tr><th>Key</th><th>Title</th><th>Type</th><th>Status</th><th>Used on pages</th><th></th></tr></thead>
       <tbody>
         <tr th:each="component : ${components}">
@@ -53,11 +54,11 @@
   <section class="section">
     <h2>Inline page components</h2>
     <p class="muted">These components are owned directly by a page. Edit them from the page editor.</p>
-    <table th:if="${!#lists.isEmpty(pageComponents)}">
+    <table id="cms-inline-components-table" th:if="${!#lists.isEmpty(pageComponents)}">
       <thead><tr><th>Page</th><th>Order</th><th>Type</th><th>State</th><th></th></tr></thead>
       <tbody>
         <tr th:each="block : ${pageComponents}">
-          <td th:each="page : ${pages}" th:if="${page.id == block.pageId}" th:text="${page.title}">Home</td>
+          <td><th:block th:each="page : ${pages}" th:if="${page.id == block.pageId}" th:text="${page.title}">Home</th:block></td>
           <td th:text="${block.sortOrder}">0</td>
           <td th:text="${block.blockType}">RICH_TEXT</td>
           <td th:text="${block.contentState}">PUBLISHED</td>
@@ -68,5 +69,6 @@
     </table>
     <p class="muted" th:if="${#lists.isEmpty(pageComponents)}">No inline page components.</p>
   </section>
+  <th:block th:replace="~{cms/fragments/component-list :: listScripts}"></th:block>
 </body>
 </html>

@@ -5,61 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Assets · CMS</title>
   <th:block th:replace="~{cms/fragments/layout :: adminHead}"></th:block>
-  <style>
-    body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 72rem; padding: 0 1rem; }
-    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
-    .panel { border: 1px solid #ddd; border-radius: .5rem; padding: 1rem; }
-    label { display: block; font-weight: 650; margin-top: .7rem; }
-    input, textarea { box-sizing: border-box; font: inherit; margin-top: .25rem; padding: .55rem; width: 100%; }
-    textarea { min-height: 5rem; }
-    button, a { border: 0; border-radius: .3rem; display: inline-block; margin-top: 1rem; padding: .6rem .85rem; text-decoration: none; }
-    button { background: #4656c8; color: white; cursor: pointer; }
-    .muted { color: #666; }
-  </style>
+  <link rel="stylesheet" th:href="@{/css/cms-assets.css}">
+  <th:block th:replace="~{cms/fragments/asset-list :: listHead}"></th:block>
 </head>
 <body>
   <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
-  <p><a th:href="${adminUrls.pages}">← Pages</a> · <a th:href="${adminUrls.components}">Components</a></p>
-  <h1>Assets</h1>
-  <p class="muted" th:if="${message}" th:text="${message}">Message</p>
-
-  <div class="grid">
-    <form class="panel" method="post" th:action="${adminUrls.youtubeAsset()}">
-      <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-      <h2>YouTube asset</h2>
-      <label>Name <input name="name" required></label>
-      <label>Description <textarea name="description"></textarea></label>
-      <label>YouTube URL <input name="url" type="url" required></label>
-      <button type="submit">Create YouTube asset</button>
-    </form>
-    <form class="panel" method="post" th:action="${adminUrls.documentAsset()}">
-      <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-      <h2>Document Library asset</h2>
-      <p class="muted">Choose a file from the host Document Library.</p>
-      <label>Document
-        <select name="documentId" required>
-          <option value="">Choose a document</option>
-          <option th:each="document : ${documentFiles}" th:value="${document.id}"
-                  th:text="${document.name + ' (' + document.mimeType + ')'}">document.pdf</option>
-        </select>
-      </label>
-      <label>Name <input name="name"></label>
-      <label>Description <textarea name="description"></textarea></label>
-      <button type="submit">Create document asset</button>
-    </form>
-  </div>
-
-  <h2>CMS assets</h2>
-  <table>
-    <thead><tr><th>Name</th><th>Type</th><th>Status</th><th>ID</th></tr></thead>
-    <tbody>
-      <tr th:each="asset : ${assets}">
-        <td th:text="${asset.name}">27 Basic Movements</td>
-        <td th:text="${asset.assetType}">YOUTUBE_VIDEO</td>
-        <td th:text="${asset.status}">PUBLISHED</td>
-        <td th:text="${asset.id}">1</td>
-      </tr>
-    </tbody>
-  </table>
+  <main class="cms-assets">
+    <header class="asset-actions">
+      <h1>Assets</h1>
+      <details class="asset-add">
+        <summary>Add asset</summary>
+        <nav aria-label="Add asset type">
+          <a th:href="${adminUrls.newYoutubeAsset()}">YouTube asset</a>
+          <a th:href="${adminUrls.newDocumentAsset()}">Document Library asset</a>
+        </nav>
+      </details>
+      <a th:href="${adminUrls.pages}">Pages</a>
+      <a th:href="${adminUrls.components}">Components</a>
+    </header>
+    <p role="status" th:if="${message}" th:text="${message}"></p>
+    <p class="asset-error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p th:if="${#lists.isEmpty(assets)}">No assets yet. Choose Add asset to get started.</p>
+    <div class="asset-table" th:unless="${#lists.isEmpty(assets)}">
+      <table id="cms-assets-table">
+        <thead><tr><th>Name</th><th>Type</th><th>Status</th><th>ID</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="asset : ${assets}">
+            <td><a th:href="${adminUrls.asset(asset.id)}" th:text="${asset.name}">Asset name</a></td>
+            <td th:text="${asset.assetType}">DOCUMENT</td>
+            <td th:text="${asset.status}">PUBLISHED</td>
+            <td th:text="${asset.id}">1</td>
+            <td><div class="asset-actions">
+              <a th:href="${adminUrls.asset(asset.id)}">Edit</a>
+              <form method="post" th:action="${adminUrls.assetDelete(asset.id)}"
+                    onsubmit="return confirm('Delete this CMS asset? Source files are kept. Also remove any manually authored links or template references.');">
+                <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button class="asset-danger" type="submit" th:attr="aria-label=${'Delete asset ' + asset.name}">Delete</button>
+              </form>
+            </div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <th:block th:replace="~{cms/fragments/asset-list :: listScripts}"></th:block>
 </body>
 </html>

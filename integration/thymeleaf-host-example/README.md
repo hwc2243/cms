@@ -242,6 +242,34 @@ contentManagementService.publishPage(page.getId(), actor);
 </article>
 ```
 
+## Optional component-list enhancements
+
+To add a host-specific table library, provide
+`templates/cms/fragments/component-list.html` in the host application with
+the following fragments:
+
+- `listHead`: table styles or other head assets.
+- `listScripts`: scripts loaded after the component tables.
+
+CMS provides empty defaults. The stable table IDs are
+`cms-content-components-table` and `cms-inline-components-table`.
+Each table is omitted when its list is empty, so initialization should check
+whether the element exists. The last column contains editing actions.
+The host can supply DataTables without replacing the CMS component-list template.
+
+The Assets list follows the same pattern: override
+`templates/cms/fragments/asset-list.html`, supplying `listHead` and `listScripts`.
+Its table ID is `cms-assets-table`; the last column contains actions. The table
+is omitted when there are no assets. USMA supplies Bootstrap DataTables through
+these hooks, while CMS retains plain tables by default.
+
+Asset administration includes an Add asset dropdown with separate YouTube and
+Document Library forms, and per-asset edit and delete actions. The existing
+`AbstractAssetAdminController` exposes these routes under the host's configured
+asset path. Deletion removes CMS metadata only and refuses known page/content
+component references; manually authored URLs and template references must be
+maintained by the host.
+
 ## 9. Verify the integration
 
 Confirm that:

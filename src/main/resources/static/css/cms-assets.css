@@ -1,0 +1,16 @@
+.cms-assets { max-width: 76rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
+.cms-assets .asset-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
+.cms-assets h1 { margin-right: auto; }
+.cms-assets .asset-add { position: relative; }
+.cms-assets .asset-add summary, .cms-assets button { cursor: pointer; border: 0; border-radius: .3rem; padding: .5rem .8rem; background: #4656c8; color: white; font: inherit; }
+.cms-assets .asset-add nav { position: absolute; right: 0; top: 100%; z-index: 20; min-width: 15rem; padding: .4rem; background: white; border: 1px solid #ddd; border-radius: .3rem; box-shadow: 0 .25rem .75rem #0002; }
+.cms-assets .asset-add nav a { display: block; padding: .6rem; }
+.cms-assets .asset-table { overflow-x: auto; margin-top: 1rem; }
+.cms-assets table { width: 100%; border-collapse: collapse; }
+.cms-assets th, .cms-assets td { padding: .7rem; border-bottom: 1px solid #ddd; text-align: left; }
+.cms-assets .asset-danger { background: #a52b2b; }
+.cms-assets .asset-error { color: #a52b2b; }
+.cms-assets .asset-editor { max-width: 48rem; padding: 1rem; border: 1px solid #ddd; border-radius: .4rem; }
+.cms-assets .asset-editor label { display: block; margin-top: .8rem; font-weight: 600; }
+.cms-assets .asset-editor input:not([type="hidden"]), .cms-assets .asset-editor textarea, .cms-assets .asset-editor select { box-sizing: border-box; width: 100%; padding: .5rem; margin: .25rem 0 .5rem; font: inherit; }
+.cms-assets textarea { min-height: 7rem; }

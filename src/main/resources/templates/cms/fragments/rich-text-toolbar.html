@@ -9,6 +9,18 @@
       <button type="button" data-command="toggleStrike" title="Strikethrough" aria-label="Strikethrough"><i class="bi bi-type-strikethrough"></i></button>
       <button type="button" data-command="toggleCode" title="Inline code" aria-label="Inline code"><i class="bi bi-code"></i></button>
       <div class="toolbar-popup-container">
+        <button type="button" data-popup-toggle="link-popup" title="Insert or edit link" aria-label="Insert or edit link"><i class="bi bi-link-45deg" aria-hidden="true"></i></button>
+        <div id="link-popup" class="toolbar-popup link-popup" hidden>
+          <label for="cms-link-url">Link URL</label>
+          <input id="cms-link-url" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com" aria-describedby="cms-link-error">
+          <span id="cms-link-error" class="link-error" role="alert"></span>
+          <div class="link-actions">
+            <button type="button" data-link-apply>Apply link</button>
+            <button type="button" data-link-remove>Remove link</button>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar-popup-container">
         <button type="button" class="color-button" data-popup-toggle="color-popup" title="Text color" aria-label="Text color"><span aria-hidden="true">A</span><span class="color-underline"></span><i class="bi bi-chevron-down" style="font-size:.55rem" aria-hidden="true"></i></button>
         <div id="color-popup" class="toolbar-popup" hidden>
           <span>Text color</span>
@@ -40,10 +52,15 @@
       <span class="editor-toolbar-label">Paragraph</span>
     </section>
     <section class="editor-toolbar-section" aria-label="Styles">
-      <button type="button" class="style-tile" data-heading-paragraph="true" title="Normal paragraph"><span>AaBbCc</span><small>Normal</small></button>
-      <button type="button" class="style-tile" data-heading-level="1" title="Heading 1"><span>AaBbCc</span><small>Heading 1</small></button>
-      <button type="button" class="style-tile" data-heading-level="2" title="Heading 2"><span>AaBbCc</span><small>Heading 2</small></button>
-      <button type="button" class="style-tile" data-heading-level="3" title="Heading 3"><span>AaBbCc</span><small>Heading 3</small></button>
+      <select data-text-style aria-label="Text style" title="Text style">
+        <option value="paragraph">Normal</option>
+        <option value="1">Heading 1</option>
+        <option value="2">Heading 2</option>
+        <option value="3">Heading 3</option>
+        <option value="4">Heading 4</option>
+        <option value="5">Heading 5</option>
+        <option value="6">Heading 6</option>
+      </select>
       <span class="editor-toolbar-label">Styles</span>
     </section>
     <section class="editor-toolbar-section" aria-label="History">

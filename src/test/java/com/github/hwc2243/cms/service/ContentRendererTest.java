@@ -27,6 +27,18 @@ class ContentRendererTest {
   }
 
   @Test
+  void preservesAuthoredLinksAndRemovesUnsafeUrls() {
+    String html = renderer.richText("<p><a href=\"https://example.com\">Website</a> "
+        + "<a href=\"/content/about\">About</a> "
+        + "<a href=\"mailto:info@example.com\">Email</a> "
+        + "<a href=\"javascript:alert(1)\">Unsafe</a></p>");
+    assertTrue(html.contains("href=\"https://example.com\""));
+    assertTrue(html.contains("href=\"/content/about\""));
+    assertTrue(html.contains("href=\"mailto:info@example.com\""));
+    assertFalse(html.contains("javascript:"));
+  }
+
+  @Test
   void sanitizesRichTextHtml() {
     String html = renderer.richText(
         "<p><span style=\"color: #ff0000; position: fixed\">Hello</span></p>"
