@@ -37,6 +37,8 @@ public class ContentRenderer {
         .preserveRelativeLinks(true)
         .addProtocols("a", "href", "http", "https", "mailto")
         .addProtocols("img", "src", "http", "https")
+        .addAttributes("img", "class", "data-cms-asset-id")
+        .addAttributes("p", "class")
         // Style is retained only long enough for sanitize() to extract a safe
         // color declaration. No arbitrary style is emitted.
         .addAttributes(":all", "style");
@@ -64,6 +66,17 @@ public class ContentRenderer {
         .prettyPrint(false));
     Document document = Jsoup.parseBodyFragment(cleaned);
     for (Element element : document.body().getAllElements()) {
+      java.util.Set<String> classes = new java.util.LinkedHashSet<>();
+      if (element.normalName().equals("img")) {
+        for (String name : element.classNames()) {
+          if (name.matches("cms-image(?:-(?:left|right|block|width-(?:small|medium|large|full)))?")) classes.add(name);
+        }
+        if (!element.attr("data-cms-asset-id").matches("[1-9][0-9]*")) element.removeAttr("data-cms-asset-id");
+      } else if (element.normalName().equals("p") && element.hasClass("cms-image-clear")) {
+        classes.add("cms-image-clear");
+      }
+      element.removeAttr("class");
+      if (!classes.isEmpty()) element.attr("class", String.join(" ", classes));
       String style = element.attr("style");
       element.removeAttr("style");
       StringBuilder safeStyle = new StringBuilder();

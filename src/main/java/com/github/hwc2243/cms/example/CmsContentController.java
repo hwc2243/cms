@@ -12,7 +12,8 @@ public class CmsContentController extends com.github.hwc2243.cms.controller.CmsC
 
   public CmsContentController(
       PageService pageService,
-      ContentManagementService contentManagementService) {
-    super(pageService, contentManagementService);
+      ContentManagementService contentManagementService,
+      com.github.hwc2243.cms.service.CmsNavigationService navigationService) {
+    super(pageService, contentManagementService, navigationService);
   }
 }

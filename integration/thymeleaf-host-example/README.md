@@ -91,8 +91,9 @@ the host chooses the route:
 public class ContentController extends CmsContentController {
   public ContentController(
       PageService pageService,
-      ContentManagementService contentManagementService) {
-    super(pageService, contentManagementService);
+      ContentManagementService contentManagementService,
+      CmsNavigationService navigationService) {
+    super(pageService, contentManagementService, navigationService);
   }
 }
 ```
@@ -120,9 +121,10 @@ public class PageAdminController extends AbstractPageAdminController {
       PageComponentService componentService,
       ContentManagementService contentManagementService,
       AssetService assetService,
-      CmsAdminAuthorization authorization) {
+      CmsAdminAuthorization authorization,
+      ContentFormatConverter formatConverter) {
     super(pageService, componentService, contentManagementService,
-        assetService, authorization);
+        assetService, authorization, formatConverter);
   }
 
   @Override
@@ -241,6 +243,80 @@ contentManagementService.publishPage(page.getId(), actor);
   <div th:utext="${component.html}"></div>
 </article>
 ```
+
+## Root-page navigation hooks
+
+CMS renders root-page navigation through
+`templates/cms/fragments/root-navigation.html`. Hosts can supply their own file
+at that path with these fragments:
+
+- `navigationLabel`: visible label; CMS defaults to `Content`. An empty
+  `<th:block th:fragment="navigationLabel"></th:block>` removes it.
+- `rootNavigation`: the complete navigation markup. Override it to control
+  layout, Bootstrap classes, responsive collapse, and link appearance. Include
+  `navigationLabel` with `th:replace` where the visible label belongs.
+- `navigationHead`: CSS/style links included by the page's head.
+- `navigationItem(item, nested)`: recursive item markup, used by the default
+  CMS and USMA fragments. Each item has `id`, `title`, `path`, and `children`.
+
+The model supplies `pages` (published root DTOs), `navigationPages` (the published
+navigation tree), and `currentPath` (the selected relative CMS path). Hosts that
+render a CMS navbar outside the CMS controller should populate `navigationPages`
+using `CmsNavigationService.publishedTree()`. The tree excludes draft/archived
+pages and descendants of unpublished parents, and contains full paths for links.
+Render nothing when `navigationPages` is null or empty. USMA uses its
+Bootstrap navigation, an empty label, and includes the same fragment from its
+shared module layout so it appears once on both Home and CMS pages. Hosts must
+provide the fragments called by their templates when overriding the file.
+The parent title remains a normal link; an adjacent disclosure toggle opens its
+subpages. Both templates use `/css/cms-navigation.css` and `/js/cms-navigation.js`
+for nested menus, outside-click dismissal, and Escape-key handling. Hosts can
+override the markup and theme the shared classes or the
+`--cms-navigation-menu-bg` and `--cms-navigation-menu-color` CSS properties.
+
+The default theme is a dark horizontal bar with bold white links, blue
+active/hover text, and chevrons beside parents. To theme it in the client CSS:
+
+```css
+[data-cms-navigation] {
+  --cms-navigation-bg: #18232f;
+  --cms-navigation-color: #fff;
+  --cms-navigation-active-color: #20a5ef;
+  --cms-navigation-active-bg: transparent;
+  --cms-navigation-font-family: system-ui, sans-serif;
+  --cms-navigation-font-size: 1rem;
+  --cms-navigation-font-weight: 700;
+  --cms-navigation-gap: 1.4rem;
+  --cms-navigation-padding: .8rem 1.25rem;
+  --cms-navigation-radius: .25rem;
+  --cms-navigation-menu-bg: #fff;
+  --cms-navigation-menu-color: #202124;
+  --cms-navigation-menu-hover-bg: #eef5fa;
+  --cms-navigation-menu-border: #ddd;
+}
+```
+
+The same variables work on a particular navbar such as `.cms-root-navbar`.
+For more extensive changes, override `navigationHead` (include the shared
+stylesheet before the client stylesheet) and/or `rootNavigation` and
+`navigationItem`. USMA uses the shared theme and its own empty label.
+
+Dropdowns open on mouse hover and close on leaving the item/submenu by default.
+Parent titles remain links; arrows still toggle on click, touch, or keyboard.
+For click-only dropdowns configure:
+
+```yaml
+cms:
+  navigation:
+    dropdown-trigger: click
+```
+
+Supported values are `hover` (default) and `click`. A custom fragment can also
+set `data-dropdown-trigger="click"` on a particular navbar to override the
+setting for that instance. Hover requires a fine mouse pointer; touch devices
+always retain disclosure-button behavior. Outside clicks, Escape, and focus
+leaving the navbar dismiss menus in either mode. A client requiring different
+interaction can replace the script include in its `rootNavigation` fragment.
 
 ## Optional component-list enhancements
 

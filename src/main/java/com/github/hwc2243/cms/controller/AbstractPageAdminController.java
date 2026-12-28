@@ -39,21 +39,42 @@ public abstract class AbstractPageAdminController extends AbstractAdminControlle
   private final ContentManagementService contentManagementService;
   private final AssetService assetService;
   private final CmsAdminAuthorization authorization;
+  private final com.github.hwc2243.cms.service.ContentFormatConverter formatConverter;
 
   public AbstractPageAdminController(
       PageService pageService,
       PageComponentService componentService,
       ContentManagementService contentManagementService,
       AssetService assetService,
-      CmsAdminAuthorization authorization) {
+      CmsAdminAuthorization authorization,
+      com.github.hwc2243.cms.service.ContentFormatConverter formatConverter) {
     this.pageService = pageService;
     this.componentService = componentService;
     this.contentManagementService = contentManagementService;
     this.assetService = assetService;
     this.authorization = authorization;
+    this.formatConverter = formatConverter;
   }
 
   public abstract String getCurrentActor();
+
+  public record PageFormatRequest(String source, String fromType, String toType, Long pageId) {}
+
+  @PostMapping("/convert")
+  @org.springframework.web.bind.annotation.ResponseBody
+  public java.util.Map<String, String> convert(
+      @org.springframework.web.bind.annotation.RequestBody PageFormatRequest request) throws ServiceException {
+    authorization.require(request.pageId() == null ? CmsAdminAction.CREATE_DRAFT : CmsAdminAction.EDIT_DRAFT,
+        request.pageId());
+    if (request.pageId() != null) requiredPage(request.pageId());
+    try {
+      PageComponentBlockType.valueOf(request.fromType());
+      PageComponentBlockType.valueOf(request.toType());
+    } catch (IllegalArgumentException | NullPointerException ex) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported content format");
+    }
+    return java.util.Map.of("content", formatConverter.convert(request.source(), request.fromType(), request.toType()));
+  }
 
   @GetMapping
   public String list(Model model) throws ServiceException {

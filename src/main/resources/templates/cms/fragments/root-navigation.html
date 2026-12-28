@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:fragment="navigationHead">
+    <link rel="stylesheet" th:href="@{/css/cms-navigation.css}">
+  </th:block>
+</head>
+<body>
+  <span th:fragment="navigationLabel">Content</span>
+  <li th:fragment="navigationItem(item, nested)" class="cms-page-menu-item">
+    <a th:href="@{${'/content/' + item.path}}" th:text="${item.title}"
+       th:classappend="${currentPath == item.path or (currentPath != null and #strings.startsWith(currentPath, item.path + '/')) ? 'active' : ''}"
+       th:attr="aria-current=${currentPath == item.path ? 'page' : null}">Page</a>
+    <details class="cms-page-dropdown" th:if="${!#lists.isEmpty(item.children)}">
+      <summary th:attr="aria-label=${'Show subpages of ' + item.title}"><span class="cms-navigation-chevron" aria-hidden="true"></span></summary>
+      <ul>
+        <th:block th:each="child : ${item.children}">
+          <li th:replace="~{cms/fragments/root-navigation :: navigationItem(${child}, true)}"></li>
+        </th:block>
+      </ul>
+    </details>
+  </li>
+  <nav th:fragment="rootNavigation" th:if="${navigationPages != null and !#lists.isEmpty(navigationPages)}"
+       data-cms-navigation th:with="dropdownTrigger=${@cmsNavigationOptions.dropdownTrigger}"
+       th:attr="data-dropdown-trigger=${dropdownTrigger}"
+       class="cms-root-navigation" aria-label="Site pages">
+    <th:block th:replace="~{cms/fragments/root-navigation :: navigationLabel}"></th:block>
+    <ul class="cms-page-menu">
+      <th:block th:each="item : ${navigationPages}">
+        <li th:replace="~{cms/fragments/root-navigation :: navigationItem(${item}, false)}"></li>
+      </th:block>
+    </ul>
+    <script th:src="@{/js/cms-navigation.js}"></script>
+  </nav>
+</body>
+</html>

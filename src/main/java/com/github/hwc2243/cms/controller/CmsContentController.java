@@ -25,12 +25,15 @@ public abstract class CmsContentController {
 
   private final PageService pageService;
   private final ContentManagementService contentManagementService;
+  private final com.github.hwc2243.cms.service.CmsNavigationService navigationService;
 
   public CmsContentController(
       PageService pageService,
-      ContentManagementService contentManagementService) {
+      ContentManagementService contentManagementService,
+      com.github.hwc2243.cms.service.CmsNavigationService navigationService) {
     this.pageService = pageService;
     this.contentManagementService = contentManagementService;
+    this.navigationService = navigationService;
   }
 
   @GetMapping({"", "/", "/{*path}"})
@@ -44,6 +47,7 @@ public abstract class CmsContentController {
     }
 
     String selectedPath = path == null || path.isBlank() ? pages.get(0).getSlug() : path;
+    selectedPath = selectedPath.replaceAll("^/+|/+$", "");
     PublishedPageNavigation navigation =
         contentManagementService.resolvePublishedNavigation(selectedPath);
     if (navigation == null) {
@@ -52,6 +56,7 @@ public abstract class CmsContentController {
     }
 
     model.addAttribute("pages", pages);
+    model.addAttribute("navigationPages", navigationService.publishedTree());
     model.addAttribute("currentPage", navigation.page());
     model.addAttribute("breadcrumbs", navigation.breadcrumbs());
     model.addAttribute("children", navigation.children());

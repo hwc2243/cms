@@ -1,5 +1,36 @@
 # CMS
 
+The whole-page and individual-component editors share the same Body fragment,
+toolbar, and editor lifecycle. Each page block has an independent Tiptap instance
+when its type is `RICH_TEXT`, including newly added blocks. Reordering retains
+the editor content, removing a block destroys its editor and handlers, and saving
+submits each body's value in the displayed block order. Markdown conversion uses
+the page controller's authorized `/convert` endpoint for page editing and the
+component controller's endpoint for standalone editing.
+
+Run `node src/test/frontend/editor-lifecycle.cjs` to check multi-editor isolation,
+conversion cancellation, concurrent conversion, removal, and handler cleanup.
+
+The component editor switches Body formats immediately when Type changes.
+Selecting `RICH_TEXT` initializes Tiptap; selecting `MARKDOWN` destroys it and
+restores the source textarea. Conversion preserves common headings, lists,
+links, code, and image URLs. Returning to Markdown asks for confirmation because
+colors, alignment, image placement, and CMS image metadata cannot be preserved.
+Save draft persists the selected format. Conversion uses the controller's
+authorized `/convert` POST endpoint and includes the host's CSRF token.
+
+Rich-text editors include an Images toolbar. Register a Document Library image
+as a published CMS asset with a working `DocumentAssetUrlProvider`, then choose
+it with the image icon. Each inserted image has its own alternative text,
+width, and left/right/own-line placement. Select an image to edit its settings
+or remove it. Use **Start below images** to end text wrapping before subsequent
+content. Multiple images are supported in the same component, and stack with
+the text on narrow screens. Asset deletion checks embedded image references.
+
+Hosts rendering component HTML themselves should load `/css/cms-content-media.css`
+and wrap each body in `.cms-media-content` to contain floated images.
+The `<cms:content>` tag includes these display styles automatically.
+
 Reusable Spring Boot content management module with ServiceBuilder persistence,
 server-side Markdown rendering, and in-process Document Library integration.
 

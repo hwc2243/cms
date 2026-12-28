@@ -2,7 +2,7 @@
   "name": "cms-editor-assets",
   "private": true,
   "scripts": {
-    "build": "esbuild src/main/frontend/tiptap-rich-text.js --bundle --format=esm --target=es2020 --minify --outfile=target/generated-resources/static/js/tiptap-rich-text.js"
+    "build": "esbuild src/main/frontend/tiptap-rich-text.js src/main/frontend/page-editor.js --bundle --format=esm --target=es2020 --minify --outdir=target/generated-resources/static/js"
   },
   "dependencies": {
     "@tiptap/core": "3.0.0",

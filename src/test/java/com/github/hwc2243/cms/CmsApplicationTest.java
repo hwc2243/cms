@@ -52,6 +52,109 @@ class CmsApplicationTest {
   }
 
   @Test
+  void pageEditorRendersSharedBodiesAndNewBlockTemplate() throws Exception {
+    mockMvc.perform(get("/admin/pages/new"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("page-component-template")))
+        .andExpect(content().string(containsString("page-editor.js")))
+        .andExpect(content().string(containsString("data-convert-url=\"/admin/pages/convert\"")));
+  }
+
+  @Test
+  @Transactional
+  void wholePageSavesMixedComponentBodiesInSubmittedOrder() throws Exception {
+    mockMvc.perform(post("/admin/pages").param("slug", "mixed-editor-test").param("title", "Mixed editors")
+        .param("componentType", "RICH_TEXT", "MARKDOWN").param("heading", "Rich", "Markdown")
+        .param("body", "<p><strong>Rich body</strong></p>", "**Markdown body**"))
+        .andExpect(status().is3xxRedirection());
+    var page = testPageService.fetchByParentPageIdAndSlug(null, "mixed-editor-test");
+    mockMvc.perform(get("/admin/pages/" + page.getId()))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("data-cms-editor")))
+        .andExpect(content().string(containsString("Rich body")))
+        .andExpect(content().string(containsString("Markdown body")));
+    mockMvc.perform(post("/admin/pages/" + page.getId() + "/draft")
+        .param("slug", page.getSlug()).param("title", page.getTitle())
+        .param("componentType", "MARKDOWN", "RICH_TEXT").param("heading", "Markdown", "Rich")
+        .param("body", "**Markdown body**", "<p><strong>Rich body</strong></p>"))
+        .andExpect(status().is3xxRedirection());
+    var preview = contentManagementForTest.previewPage(page.getId());
+    org.junit.jupiter.api.Assertions.assertEquals("Markdown", preview.components().get(0).heading());
+    org.junit.jupiter.api.Assertions.assertEquals("Rich", preview.components().get(1).heading());
+  }
+
+  @Autowired private com.github.hwc2243.cms.service.PageService testPageService;
+  @Autowired private com.github.hwc2243.cms.service.ContentManagementService contentManagementForTest;
+
+  @Test
+  void pageFormatConversionUsesPageEndpoint() throws Exception {
+    mockMvc.perform(post("/admin/pages/convert").contentType("application/json")
+        .content("{\"source\":\"**Hello**\",\"fromType\":\"MARKDOWN\",\"toType\":\"RICH_TEXT\"}"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("<strong>Hello</strong>")));
+    mockMvc.perform(post("/admin/pages/convert").contentType("application/json")
+        .content("{\"source\":\"Hello\",\"fromType\":\"RICH_TEXT\",\"toType\":\"MARKDOWN\",\"pageId\":999999}"))
+        .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void componentFormatConversionEndpointReturnsHtmlAndValidatesTypes() throws Exception {
+    mockMvc.perform(post("/admin/components/convert").contentType("application/json")
+        .content("{\"source\":\"**Hello**\",\"fromType\":\"MARKDOWN\",\"toType\":\"RICH_TEXT\"}"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("<strong>Hello</strong>")));
+    mockMvc.perform(post("/admin/components/convert").contentType("application/json")
+        .content("{\"source\":\"Hello\",\"fromType\":\"UNKNOWN\",\"toType\":\"RICH_TEXT\"}"))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  @Transactional
+  void navbarIncludesPublishedDescendantsAndKeepsParentLink() throws Exception {
+    var root = testPageService.fetchByParentPageIdAndSlug(null, "welcome");
+    var child = navigationPage("history", "History menu test", root.getId(), true);
+    navigationPage("early-years", "Early years menu test", child.getId(), true);
+    var draft = navigationPage("draft-menu", "Draft menu test", root.getId(), false);
+    navigationPage("hidden-child", "Unreachable menu test", draft.getId(), true);
+    var response = mockMvc.perform(get("/content/welcome/history"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("href=\"/content/welcome\"")))
+        .andExpect(content().string(containsString("href=\"/content/welcome/history\"")))
+        .andExpect(content().string(containsString("href=\"/content/welcome/history/early-years\"")))
+        .andExpect(content().string(containsString("cms-page-dropdown")))
+        .andReturn().getResponse().getContentAsString();
+    org.junit.jupiter.api.Assertions.assertFalse(response.contains("Draft menu test"));
+    org.junit.jupiter.api.Assertions.assertFalse(response.contains("Unreachable menu test"));
+    var html = org.jsoup.Jsoup.parse(response);
+    org.junit.jupiter.api.Assertions.assertEquals("page",
+        html.selectFirst("a[href='/content/welcome/history']").attr("aria-current"));
+    org.junit.jupiter.api.Assertions.assertTrue(
+        html.selectFirst("a[href='/content/welcome']").hasClass("active"));
+  }
+
+  private com.github.hwc2243.cms.dto.PageDTO navigationPage(String slug, String title, Long parent, boolean published)
+      throws Exception {
+    var page = new com.github.hwc2243.cms.dto.PageDTO();
+    page.setSlug(slug);
+    page.setTitle(title);
+    page.setParentPageId(parent);
+    page.setOrganizationId(tenantDiscriminator.getOrganizationId());
+    page.setStatus(published ? com.github.hwc2243.cms.model.PageStatus.PUBLISHED : com.github.hwc2243.cms.model.PageStatus.DRAFT);
+    return testPageService.create(page);
+  }
+
+  @Test
+  void publicPageRendersRootNavigationHook() throws Exception {
+    mockMvc.perform(get("/content/welcome"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("class=\"cms-root-navigation\"")))
+        .andExpect(content().string(containsString("data-dropdown-trigger=\"hover\"")))
+        .andExpect(content().string(containsString("<span>Content</span>")))
+        .andExpect(content().string(containsString("aria-current=\"page\"")))
+        .andExpect(content().string(containsString("href=\"/content/welcome\"")));
+  }
+
+  @Test
   void adminPageListRendersThePageEditorEntryPoint() throws Exception {
     mockMvc.perform(get("/admin/pages"))
         .andExpect(status().isOk())
@@ -135,6 +238,39 @@ class CmsApplicationTest {
     contentComponents.create(block);
     mockMvc.perform(post("/admin/assets/" + asset.getId() + "/delete"))
         .andExpect(status().is3xxRedirection());
+    org.junit.jupiter.api.Assertions.assertNotNull(assets.get(asset.getId()));
+  }
+
+  @Test
+  @Transactional
+  void richTextComponentEditorIncludesImagePickerAndLayoutControls() throws Exception {
+    ContentComponentDTO block = new ContentComponentDTO();
+    block.setOrganizationId(tenantDiscriminator.getOrganizationId());
+    block.setComponentKey("image.editor.test");
+    block.setBlockType(ContentComponentBlockType.RICH_TEXT);
+    block.setStatus(ContentComponentStatus.DRAFT);
+    block.setBody("<p>Details</p>");
+    var saved = contentComponents.create(block);
+    mockMvc.perform(get("/admin/components/" + saved.getId()))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("id=\"image-popup\"")))
+        .andExpect(content().string(containsString("Start below images")))
+        .andExpect(content().string(containsString("cms-content-media.css")));
+  }
+
+  @Test
+  @Transactional
+  void embeddedAssetReferenceAlsoPreventsDeletion() throws Exception {
+    var asset = assetManagement.createYoutubeAsset("Embedded reference test", "", "https://youtu.be/sXRoZ8epfzA", "test");
+    ContentComponentDTO block = new ContentComponentDTO();
+    block.setOrganizationId(tenantDiscriminator.getOrganizationId());
+    block.setComponentKey("asset.embedded.test");
+    block.setBlockType(ContentComponentBlockType.RICH_TEXT);
+    block.setStatus(ContentComponentStatus.DRAFT);
+    block.setBody("<img src=\"/image\" data-cms-asset-id=\"" + asset.getId() + "\">");
+    contentComponents.create(block);
+    org.junit.jupiter.api.Assertions.assertThrows(com.github.hwc2243.cms.service.ServiceException.class,
+        () -> assetManagement.deleteAsset(asset.getId()));
     org.junit.jupiter.api.Assertions.assertNotNull(assets.get(asset.getId()));
   }
 }

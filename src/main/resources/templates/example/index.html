@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:cms="http://tigercraftsoftware.com/cms">
 <head>
+  <link rel="stylesheet" th:href="@{/css/cms-content-media.css}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/webjars/bootstrap/5.2.3/css/bootstrap.min.css">
@@ -59,7 +60,7 @@
           th:text="${block.heading}">Block heading</h2>
       <cms:asset th:if="${block.primaryAsset != null}" id="${block.primaryAsset.id}" as="youtube"
                  th:attr="title=${block.primaryAsset.name}" />
-      <div th:if="${block.primaryAsset == null}" th:utext="${block.html}">
+      <div class="cms-media-content" th:if="${block.primaryAsset == null}" th:utext="${block.html}">
         Rendered content
       </div>
     </section>

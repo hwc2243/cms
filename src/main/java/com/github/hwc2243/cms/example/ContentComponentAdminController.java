@@ -21,9 +21,10 @@ public class ContentComponentAdminController extends AbstractContentComponentAdm
       PageComponentService pageComponentService,
       PageService pageService,
       AssetService assetService,
-      CmsAdminAuthorization authorization) {
+      CmsAdminAuthorization authorization,
+      com.github.hwc2243.cms.service.ContentFormatConverter formatConverter) {
     super(componentService, managementService, pageComponentService, pageService, assetService,
-        authorization);
+        authorization, formatConverter);
   }
 
   @Override

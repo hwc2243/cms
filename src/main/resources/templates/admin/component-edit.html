@@ -32,6 +32,7 @@
   </style>
   <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.min.css}">
   <link rel="stylesheet" th:href="@{/css/cms-rich-text.css}">
+  <link rel="stylesheet" th:href="@{/css/cms-content-media.css}">
 </head>
 <body>
   <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
@@ -44,7 +45,8 @@
   <p class="error" th:if="${error}" th:text="${error}">Validation error</p>
   <p class="muted" th:if="${message}" th:text="${message}">Message</p>
 
-  <form th:action="${newComponent ? adminUrls.components : adminUrls.componentDraft(component.id)}" method="post">
+  <form data-cms-editor th:action="${newComponent ? adminUrls.components : adminUrls.componentDraft(component.id)}" method="post"
+        th:attr="data-convert-url=${adminUrls.components + '/convert'},data-component-id=${component.id},data-csrf-header=${_csrf != null ? _csrf.headerName : null},data-csrf-token=${_csrf != null ? _csrf.token : null}">
     <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
     <section class="panel">
       <h2>Component content</h2>
@@ -60,17 +62,7 @@
         </select>
       </label>
       <label>Heading <input name="heading" th:value="${component.heading}"></label>
-      <label>Body</label>
-      <div th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}">
-        <th:block th:replace="~{cms/fragments/rich-text-toolbar :: toolbar}"></th:block>
-      </div>
-      <div id="rich-text-editor" class="rich-text-editor"
-           th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
-           th:utext="${component.body}" aria-label="Rich text content"></div>
-      <input th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
-             type="hidden" name="body" id="rich-text-body">
-      <textarea th:unless="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
-                name="body" th:text="${component.body}" aria-label="Markdown content"></textarea>
+      <th:block th:replace="~{cms/fragments/body-editor :: bodyEditor(${component.body}, ${component.blockType != null and component.blockType.name() == 'RICH_TEXT'})}"></th:block>
       <label>Primary CMS asset
         <select name="primaryAssetId">
           <option value="">No asset</option>
@@ -97,7 +89,6 @@
       <button class="danger">Archive</button>
     </form>
   </div>
-  <script th:if="${component.blockType == T(com.github.hwc2243.cms.model.ContentComponentBlockType).RICH_TEXT}"
-          type="module" src="/js/tiptap-rich-text.js"></script>
+  <script type="module" th:src="@{/js/tiptap-rich-text.js}"></script>
 </body>
 </html>

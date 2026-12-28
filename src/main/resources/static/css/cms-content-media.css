@@ -1,0 +1,15 @@
+.cms-content-component, .cms-media-content, .rich-text-editor .tiptap { display: flow-root; }
+img.cms-image { display: block; height: auto; max-width: 100%; margin: .4rem 0 1rem; }
+img.cms-image-width-small { width: 25%; }
+img.cms-image-width-medium { width: 40%; }
+img.cms-image-width-large { width: 60%; }
+img.cms-image-width-full { width: 100%; }
+img.cms-image-left { float: left; margin-right: 1.25rem; }
+img.cms-image-right { float: right; margin-left: 1.25rem; }
+img.cms-image-block { float: none; clear: both; }
+p.cms-image-clear { clear: both; margin: 0; padding: 0; height: 0; }
+.rich-text-editor img.ProseMirror-selectednode { outline: 2px solid #4656c8; }
+.rich-text-editor p.cms-image-clear { height: .7rem; border-bottom: 1px dashed #adb5bd; }
+@media (max-width: 600px) {
+  img.cms-image { float: none; clear: both; width: 100%; margin: .5rem 0 1rem; }
+}

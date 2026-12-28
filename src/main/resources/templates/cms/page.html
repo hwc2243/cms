@@ -1,30 +1,21 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:cms="http://tigercraftsoftware.com/cms">
 <head>
+  <link rel="stylesheet" th:href="@{/css/cms-content-media.css}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${currentPage.title}">CMS page</title>
   <style>
     body { color: #202124; font-family: system-ui, sans-serif; line-height: 1.6; margin: 0 auto; max-width: 70rem; padding: 2rem 1rem; }
     header { border-bottom: 1px solid #ddd; margin-bottom: 2rem; padding-bottom: 1.5rem; }
-    nav ul { display: flex; flex-wrap: wrap; gap: .75rem; list-style: none; margin: 0 0 1.5rem; padding: 0; }
-    nav a { color: #3451b2; text-decoration: none; }
-    nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; }
     .component { margin: 2rem 0; }
     .component h2 { margin-bottom: .5rem; }
     .asset { margin: 1rem 0; max-width: 100%; }
   </style>
+  <th:block th:replace="~{cms/fragments/root-navigation :: navigationHead}"></th:block>
 </head>
 <body>
-  <nav th:if="${!#lists.isEmpty(pages)}" aria-label="Content pages">
-    <ul>
-      <li th:each="page : ${pages}">
-        <a th:href="@{/content/{slug}(slug=${page.slug})}"
-           th:text="${page.title}"
-           th:attr="aria-current=${page.slug == currentPage.slug ? 'page' : null}">Page</a>
-      </li>
-    </ul>
-  </nav>
+  <th:block th:replace="~{cms/fragments/root-navigation :: rootNavigation}"></th:block>
 
   <header>
     <h1 th:text="${currentPage.title}">Page title</h1>
@@ -43,7 +34,7 @@
       <cms:asset th:if="${component.primaryAsset != null and component.blockType.name() == 'IMAGE_BANNER'}"
                  id="${component.primaryAsset.id}" as="image"
                  th:attr="alt=${component.heading}" />
-      <div th:if="${component.html != null and component.primaryAsset == null}"
+      <div class="cms-media-content" th:if="${component.html != null and component.primaryAsset == null}"
            th:utext="${component.html}">Content</div>
     </section>
   </main>

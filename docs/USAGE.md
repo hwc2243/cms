@@ -75,9 +75,10 @@ public class PageAdminController extends AbstractPageAdminController {
       PageComponentService componentService,
       ContentManagementService contentManagementService,
       AssetService assetService,
-      CmsAdminAuthorization authorization) {
+      CmsAdminAuthorization authorization,
+      ContentFormatConverter formatConverter) {
     super(pageService, componentService, contentManagementService,
-        assetService, authorization);
+        assetService, authorization, formatConverter);
   }
 
   @Override

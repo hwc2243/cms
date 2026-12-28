@@ -28,6 +28,13 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 public class CmsConfiguration {
 
   @Bean
+  @ConditionalOnMissingBean(CmsNavigationOptions.class)
+  CmsNavigationOptions cmsNavigationOptions(
+      @org.springframework.beans.factory.annotation.Value("${cms.navigation.dropdown-trigger:hover}") String trigger) {
+    return new CmsNavigationOptions(trigger);
+  }
+
+  @Bean
   @ConditionalOnMissingBean(CmsAdminAuthorization.class)
   CmsAdminAuthorization cmsAdminAuthorization() {
     return new PermissiveCmsAdminAuthorization();

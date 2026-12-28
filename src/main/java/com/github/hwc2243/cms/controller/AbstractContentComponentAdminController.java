@@ -34,6 +34,7 @@ public abstract class AbstractContentComponentAdminController extends AbstractAd
   private final PageService pageService;
   private final AssetService assetService;
   private final CmsAdminAuthorization authorization;
+  private final com.github.hwc2243.cms.service.ContentFormatConverter formatConverter;
 
   protected AbstractContentComponentAdminController(
       ContentComponentService componentService,
@@ -41,7 +42,8 @@ public abstract class AbstractContentComponentAdminController extends AbstractAd
       PageComponentService pageComponentService,
       PageService pageService,
       AssetService assetService,
-      CmsAdminAuthorization authorization) {
+      CmsAdminAuthorization authorization,
+      com.github.hwc2243.cms.service.ContentFormatConverter formatConverter) {
 	  
     this.componentService = componentService;
     this.managementService = managementService;
@@ -49,9 +51,27 @@ public abstract class AbstractContentComponentAdminController extends AbstractAd
     this.pageService = pageService;
     this.assetService = assetService;
     this.authorization = authorization;
+    this.formatConverter = formatConverter;
   }
 
   public abstract String getCurrentActor();
+
+  public record FormatRequest(String source, String fromType, String toType, Long componentId) {}
+
+  @PostMapping("/convert")
+  @org.springframework.web.bind.annotation.ResponseBody
+  public Map<String, String> convert(@org.springframework.web.bind.annotation.RequestBody FormatRequest request)
+      throws ServiceException {
+    authorization.require(CmsAdminAction.MANAGE_CONTENT_COMPONENTS, request.componentId());
+    if (request.componentId() != null) requiredComponent(request.componentId());
+    try {
+      ContentComponentBlockType.valueOf(request.fromType());
+      ContentComponentBlockType.valueOf(request.toType());
+    } catch (IllegalArgumentException | NullPointerException ex) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported content format");
+    }
+    return Map.of("content", formatConverter.convert(request.source(), request.fromType(), request.toType()));
+  }
 
   @GetMapping
   public String list(Model model) throws ServiceException {

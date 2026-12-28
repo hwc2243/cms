@@ -39,6 +39,31 @@ class ContentRendererTest {
   }
 
   @Test
+  void preservesMultipleImageLayoutsAndClearBreakAcrossSanitization() {
+    String html = renderer.richText("<img src=\"/cms/asset/files/1/download\" alt=\"First\" data-cms-asset-id=\"5\" class=\"cms-image cms-image-left cms-image-width-small evil\" onerror=\"alert(1)\">"
+        + "<p>Text beside the first image</p>"
+        + "<img src=\"/cms/asset/files/2/download\" alt=\"Second\" data-cms-asset-id=\"6\" class=\"cms-image cms-image-right cms-image-width-medium\">"
+        + "<p class=\"cms-image-clear evil\"><br></p><p>Below both images</p>");
+    assertTrue(html.contains("cms-image-left cms-image-width-small"));
+    assertTrue(html.contains("cms-image-right cms-image-width-medium"));
+    assertTrue(html.contains("data-cms-asset-id=\"5\""));
+    assertTrue(html.contains("data-cms-asset-id=\"6\""));
+    assertTrue(html.contains("class=\"cms-image-clear\""));
+    assertFalse(html.contains("evil"));
+    assertFalse(html.contains("onerror"));
+    org.junit.jupiter.api.Assertions.assertEquals(html, renderer.richText(html));
+  }
+
+  @Test
+  void rejectsUnsafeImageSourceAndArbitraryLayoutStyles() {
+    String html = renderer.richText("<img src=\"javascript:alert(1)\" data-cms-asset-id=\"bad\" class=\"position-fixed\" style=\"position:fixed;float:left\">");
+    assertFalse(html.contains("javascript:"));
+    assertFalse(html.contains("position"));
+    assertFalse(html.contains("float:"));
+    assertFalse(html.contains("data-cms-asset-id"));
+  }
+
+  @Test
   void sanitizesRichTextHtml() {
     String html = renderer.richText(
         "<p><span style=\"color: #ff0000; position: fixed\">Hello</span></p>"

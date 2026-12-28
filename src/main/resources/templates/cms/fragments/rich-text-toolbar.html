@@ -51,6 +51,34 @@
       <button type="button" data-command="toggleBlockquote" title="Block quote" aria-label="Block quote"><i class="bi bi-blockquote-left"></i></button>
       <span class="editor-toolbar-label">Paragraph</span>
     </section>
+    <section class="editor-toolbar-section" aria-label="Images">
+      <div class="toolbar-popup-container">
+        <button type="button" data-popup-toggle="image-popup" title="Insert or edit image" aria-label="Insert or edit image"><i class="bi bi-image" aria-hidden="true"></i></button>
+        <div id="image-popup" class="toolbar-popup image-popup" hidden>
+          <label for="cms-image-asset">CMS image asset</label>
+          <select id="cms-image-asset">
+            <option value="">Choose an image</option>
+            <option th:each="image : ${@cmsAssetService.findPublishedImages()}"
+                    th:value="${image.id}" th:attr="data-url=${image.url},data-name=${image.name}"
+                    th:text="${image.name}">Image</option>
+          </select>
+          <label for="cms-image-alt">Alternative text (blank for decorative images)</label>
+          <input id="cms-image-alt" type="text">
+          <label for="cms-image-placement">Placement</label>
+          <select id="cms-image-placement"><option value="left">Left, text wraps right</option><option value="right">Right, text wraps left</option><option value="block">On its own line</option></select>
+          <label for="cms-image-size">Width</label>
+          <select id="cms-image-size"><option value="small">Small (25%)</option><option value="medium" selected>Medium (40%)</option><option value="large">Large (60%)</option><option value="full">Full width</option></select>
+          <span data-image-error role="alert"></span>
+          <button type="button" data-image-apply>Apply image</button>
+        </div>
+      </div>
+      <button type="button" data-image-placement="left" title="Float selected image left" aria-label="Float selected image left"><i class="bi bi-layout-sidebar" aria-hidden="true"></i></button>
+      <button type="button" data-image-placement="right" title="Float selected image right" aria-label="Float selected image right"><i class="bi bi-layout-sidebar-reverse" aria-hidden="true"></i></button>
+      <button type="button" data-image-placement="block" title="Image on its own line" aria-label="Image on its own line"><i class="bi bi-card-image" aria-hidden="true"></i></button>
+      <button type="button" data-image-clear title="Start below images" aria-label="Start below images"><i class="bi bi-arrow-bar-down" aria-hidden="true"></i></button>
+      <button type="button" data-image-remove title="Remove selected image" aria-label="Remove selected image"><i class="bi bi-trash" aria-hidden="true"></i></button>
+      <span class="editor-toolbar-label">Images</span>
+    </section>
     <section class="editor-toolbar-section" aria-label="Styles">
       <select data-text-style aria-label="Text style" title="Text style">
         <option value="paragraph">Normal</option>

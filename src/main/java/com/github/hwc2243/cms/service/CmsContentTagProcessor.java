@@ -68,6 +68,8 @@ public class CmsContentTagProcessor extends AbstractElementTagProcessor {
     markup.append("\"");
     if (editable) markup.append(" tabindex=\"0\"");
     markup.append(">");
+    markup.append("<link rel=\"stylesheet\" href=\"")
+        .append(escape(context.buildLink("/css/cms-content-media.css", Map.of()))).append("\">");
     if (editable) {
       // Include the editor affordance's stylesheet independently of the host's layout.
       markup.append("<link rel=\"stylesheet\" href=\"")

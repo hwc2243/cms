@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:cms="http://tigercraftsoftware.com/cms">
 <head>
+  <link rel="stylesheet" th:href="@{/css/cms-content-media.css}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${page.title}">Page preview</title>
@@ -17,7 +18,7 @@
       <cms:asset th:if="${component.primaryAsset != null}"
                  id="${component.primaryAsset.id}" as="youtube"
                  th:attr="title=${component.primaryAsset.name}" />
-      <div th:if="${component.primaryAsset == null}" th:utext="${component.html}"></div>
+      <div class="cms-media-content" th:if="${component.primaryAsset == null}" th:utext="${component.html}"></div>
     </section>
   </main>
 </body>

@@ -120,12 +120,12 @@ public class CmsAssetService {
   public void deleteAsset(Long id) throws ServiceException {
     requiredAsset(id);
     for (var block : pageComponents.findAll()) {
-      if (references(id, block.getPrimaryAssetId(), block.getSecondaryAssetIds())) {
+      if (references(id, block.getPrimaryAssetId(), block.getSecondaryAssetIds()) || embeddedReference(id, block.getBody())) {
         throw new ServiceException("This asset is used by a page component. Remove its references before deleting it.");
       }
     }
     for (var block : contentComponents.findAll()) {
-      if (references(id, block.getPrimaryAssetId(), block.getSecondaryAssetIds())) {
+      if (references(id, block.getPrimaryAssetId(), block.getSecondaryAssetIds()) || embeddedReference(id, block.getBody())) {
         throw new ServiceException("This asset is used by content component " + block.getComponentKey()
             + ". Remove its references before deleting it.");
       }
@@ -146,6 +146,24 @@ public class CmsAssetService {
       if (id.toString().equals(token.trim())) return true;
     }
     return false;
+  }
+
+  private boolean embeddedReference(Long id, String body) {
+    if (body == null) return false;
+    return org.jsoup.Jsoup.parseBodyFragment(body).select("img[data-cms-asset-id]").stream()
+        .anyMatch(image -> id.toString().equals(image.attr("data-cms-asset-id")));
+  }
+
+  public List<ResolvedCmsAsset> findPublishedImages() throws ServiceException {
+    List<ResolvedCmsAsset> images = new java.util.ArrayList<>();
+    for (AssetDTO asset : assetService.findByAssetTypeAndStatus(AssetAssetType.DOCUMENT, AssetStatus.PUBLISHED)) {
+      ResolvedCmsAsset image = resolve(asset.getId());
+      if (image != null && image.url() != null && image.contentType() != null
+          && image.contentType().toLowerCase(Locale.ROOT).startsWith("image/")) images.add(image);
+    }
+    images.sort(java.util.Comparator.comparing(ResolvedCmsAsset::name,
+        java.util.Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
+    return images;
   }
 
   public String youtubeVideoId(String value) throws ServiceException {

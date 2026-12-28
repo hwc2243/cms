@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <th:block th:fragment="bodyEditor(source, rich)">
+    <label>Body</label>
+    <div id="rich-text-panel" th:hidden="${!rich}">
+      <th:block th:replace="~{cms/fragments/rich-text-toolbar :: toolbar}"></th:block>
+      <th:block th:with="safeEditorBody=${@contentRenderer.richText(source)}">
+        <div id="rich-text-editor" class="rich-text-editor" th:utext="${safeEditorBody}" aria-label="Rich text content"></div>
+      </th:block>
+    </div>
+    <input type="hidden" name="body" id="rich-text-body" th:disabled="${!rich}">
+    <textarea id="component-source-body" name="body" th:text="${source}"
+              th:hidden="${rich}" th:disabled="${rich}" aria-label="Body source"></textarea>
+    <p id="format-switch-status" role="status" aria-live="polite"></p>
+  </th:block>
+</body>
+</html>
