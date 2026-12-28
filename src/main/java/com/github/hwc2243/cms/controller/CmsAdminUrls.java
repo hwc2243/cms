@@ -27,6 +27,10 @@ public final class CmsAdminUrls {
     return pages + "/new";
   }
 
+  public String getPageOrder() { return pages + "/order"; }
+
+  public String pageMove(Long pageId) { return page(pageId) + "/move"; }
+
   public String getAssets() {
     return assets;
   }

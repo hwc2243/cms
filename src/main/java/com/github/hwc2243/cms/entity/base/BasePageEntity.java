@@ -51,6 +51,9 @@ public abstract class BasePageEntity extends AbstractBaseEntity
   protected String summary = null;
   
   @Column
+  protected Integer sortOrder = null;
+  
+  @Column
   @Enumerated(EnumType.STRING)
   protected PageStatus status = null;
   
@@ -127,6 +130,17 @@ public abstract class BasePageEntity extends AbstractBaseEntity
   public void setSummary (String summary)
   {
     this.summary = summary;
+  }
+  
+
+  public Integer getSortOrder ()
+  {
+    return this.sortOrder;
+  }
+  
+  public void setSortOrder (Integer sortOrder)
+  {
+    this.sortOrder = sortOrder;
   }
   
 

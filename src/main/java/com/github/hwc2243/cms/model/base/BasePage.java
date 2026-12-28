@@ -27,6 +27,10 @@ public interface BasePage<PAGE>
   public void setSummary (String summary);
   
 
+  public Integer getSortOrder ();
+  public void setSortOrder (Integer sortOrder);
+  
+
   public PageStatus getStatus ();
   public void setStatus (PageStatus status);
   

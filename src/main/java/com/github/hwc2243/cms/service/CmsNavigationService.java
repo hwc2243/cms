@@ -29,7 +29,7 @@ public class CmsNavigationService {
   private List<CmsNavigationItem> branch(Long parentId, String prefix,
       Map<Long, List<PageDTO>> byParent, Set<Long> ancestors) {
     List<CmsNavigationItem> result = new ArrayList<>();
-    for (PageDTO page : byParent.getOrDefault(parentId, List.of())) {
+    for (PageDTO page : byParent.getOrDefault(parentId, List.of()).stream().sorted(PageOrder.DTO).toList()) {
       if (!ancestors.add(page.getId())) continue;
       String path = prefix + page.getSlug();
       result.add(new CmsNavigationItem(page.getId(), page.getTitle(), path,

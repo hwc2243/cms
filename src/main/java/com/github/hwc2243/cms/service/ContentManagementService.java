@@ -140,7 +140,8 @@ public class ContentManagementService {
     return new PublishedPageNavigation(
         renderPage(page, blocksFor(page.getId(), PageComponentContentState.PUBLISHED)),
         breadcrumbs,
-        pageService.findByParentPageIdAndStatus(page.getId(), PageStatus.PUBLISHED));
+        pageService.findByParentPageIdAndStatus(page.getId(), PageStatus.PUBLISHED)
+            .stream().sorted(PageOrder.DTO).toList());
   }
 
   @Transactional

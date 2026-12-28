@@ -40,6 +40,7 @@ public abstract class AbstractPageAdminController extends AbstractAdminControlle
   private final AssetService assetService;
   private final CmsAdminAuthorization authorization;
   private final com.github.hwc2243.cms.service.ContentFormatConverter formatConverter;
+  private final com.github.hwc2243.cms.service.PageOrderingService orderingService;
 
   public AbstractPageAdminController(
       PageService pageService,
@@ -47,13 +48,15 @@ public abstract class AbstractPageAdminController extends AbstractAdminControlle
       ContentManagementService contentManagementService,
       AssetService assetService,
       CmsAdminAuthorization authorization,
-      com.github.hwc2243.cms.service.ContentFormatConverter formatConverter) {
+      com.github.hwc2243.cms.service.ContentFormatConverter formatConverter,
+      com.github.hwc2243.cms.service.PageOrderingService orderingService) {
     this.pageService = pageService;
     this.componentService = componentService;
     this.contentManagementService = contentManagementService;
     this.assetService = assetService;
     this.authorization = authorization;
     this.formatConverter = formatConverter;
+    this.orderingService = orderingService;
   }
 
   public abstract String getCurrentActor();
@@ -82,6 +85,27 @@ public abstract class AbstractPageAdminController extends AbstractAdminControlle
     model.addAttribute("pages", pageService.findAll());
     model.addAttribute("adminUrls", adminUrls());
     return "admin/pages";
+  }
+
+  @GetMapping("/order")
+  public String order(Model model) throws ServiceException {
+    authorization.require(CmsAdminAction.REORDER_PAGES, null);
+    model.addAttribute("groups", orderingService.groups());
+    model.addAttribute("adminUrls", adminUrls());
+    return "admin/page-order";
+  }
+
+  @PostMapping("/{pageId}/move")
+  public String move(@PathVariable("pageId") Long pageId,
+      @RequestParam("direction") String direction, RedirectAttributes attributes) throws ServiceException {
+    authorization.require(CmsAdminAction.REORDER_PAGES, pageId);
+    try {
+      orderingService.move(pageId, direction, getCurrentActor());
+      attributes.addFlashAttribute("message", "Navigation order saved.");
+    } catch (ServiceException ex) {
+      attributes.addFlashAttribute("error", ex.getMessage());
+    }
+    return "redirect:" + adminUrls().getPageOrder();
   }
 
   @GetMapping("/new")

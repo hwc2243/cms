@@ -122,9 +122,10 @@ public class PageAdminController extends AbstractPageAdminController {
       ContentManagementService contentManagementService,
       AssetService assetService,
       CmsAdminAuthorization authorization,
-      ContentFormatConverter formatConverter) {
+      ContentFormatConverter formatConverter,
+      PageOrderingService orderingService) {
     super(pageService, componentService, contentManagementService,
-        assetService, authorization, formatConverter);
+        assetService, authorization, formatConverter, orderingService);
   }
 
   @Override
@@ -243,6 +244,41 @@ contentManagementService.publishPage(page.getId(), actor);
   <div th:utext="${component.html}"></div>
 </article>
 ```
+
+## Navigation ordering
+
+The Pages screen links to **Order navigation** at `${cms.adminPagesPath}/order`
+(default `/admin/pages/order`). This themed CMS screen groups root pages and each
+parent's children separately. Up/down buttons save immediately; only siblings
+are reordered. Draft and archived pages are included so their positions are
+retained when published. The public navbar continues to show only published
+pages with published ancestors.
+
+`Page.sortOrder` controls position within a sibling group. Navigation sorts by
+position, then case-insensitive title and ID for ties; unassigned positions sort
+last. New pages append to their sibling group, changing a page's parent appends
+it to the new group, and ordinary edits retain its saved position. These rules
+apply through the primary `PageService` bean (`OrderedPageServiceImpl`), including
+programmatic creates and edits. Use `PageOrderingService.move(id, "up" / "down",
+actor)` to reorder; assigning `sortOrder` through ordinary DTO updates does not
+override the saved position. Reordering changes navigation metadata immediately
+without publishing drafts or changing page URLs or content.
+
+The page admin controller constructor now requires `PageOrderingService`, as in
+the example above. Hosts must authorize `CmsAdminAction.REORDER_PAGES` for the
+ordering screen and move requests. The routes and links use the configured admin
+page prefix. The screen uses the same `adminHead` and `adminHeader` layout hooks
+as the other CMS admin screens; its tables intentionally retain saved order
+rather than using the sortable list hook.
+
+For an existing database, add the nullable integer column for `Page.sortOrder`
+(`sort_order` with Spring Boot's default physical naming strategy) before serving
+requests, or allow the configured schema updater to add it. Afterward, invoke
+`PageOrderingService.backfillCurrentTenant()` once in **each tenant context**.
+This assigns previously unassigned positions in ID order within each sibling
+group and preserves assigned positions on subsequent runs. USMA supplies upgrade
+`1.0.8` to run this for its default tenant after its schema update. Hosts with
+multiple tenants should run the same operation for every organization.
 
 ## Root-page navigation hooks
 

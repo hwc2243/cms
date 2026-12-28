@@ -22,6 +22,8 @@ implements Multitenant,  Serializable
   
   protected String summary = null;
   
+  protected Integer sortOrder = null;
+  
   protected PageStatus status = null;
   
   protected Integer version = null;
@@ -54,6 +56,7 @@ implements Multitenant,  Serializable
     this.slug = builder.slug;
     this.title = builder.title;
     this.summary = builder.summary;
+    this.sortOrder = builder.sortOrder;
     this.status = builder.status;
     this.version = builder.version;
     this.publishedAt = builder.publishedAt;
@@ -106,6 +109,17 @@ implements Multitenant,  Serializable
   public void setSummary (String summary)
   {
     this.summary = summary;
+  }
+  
+
+  public Integer getSortOrder ()
+  {
+    return this.sortOrder;
+  }
+  
+  public void setSortOrder (Integer sortOrder)
+  {
+    this.sortOrder = sortOrder;
   }
   
 
@@ -235,6 +249,8 @@ implements Multitenant,  Serializable
   
   private String summary = null;
   
+  private Integer sortOrder = null;
+  
   private PageStatus status = null;
   
   private Integer version = null;
@@ -271,6 +287,11 @@ implements Multitenant,  Serializable
 
     public Builder summary(String summary) {
       this.summary = summary;
+      return this;
+    }
+
+    public Builder sortOrder(Integer sortOrder) {
+      this.sortOrder = sortOrder;
       return this;
     }
 

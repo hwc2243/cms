@@ -40,7 +40,8 @@ public abstract class CmsContentController {
   public String page(
       @PathVariable(name = "path", required = false) String path,
       Model model) throws ServiceException {
-    List<PageDTO> pages = pageService.findByParentPageIdAndStatus(null, PageStatus.PUBLISHED);
+    List<PageDTO> pages = pageService.findByParentPageIdAndStatus(null, PageStatus.PUBLISHED).stream()
+        .sorted(com.github.hwc2243.cms.service.PageOrder.DTO).toList();
 
     if (pages.isEmpty()) {
       return "cms/empty";

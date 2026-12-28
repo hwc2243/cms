@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order navigation · CMS</title>
+  <th:block th:replace="~{cms/fragments/layout :: adminHead}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/cms-admin-list.css}">
+  <style>
+    .cms-page-order section { margin-block: 2rem; }
+    .cms-page-order .order-actions { display: flex; gap: .5rem; }
+    .cms-page-order form { margin: 0; }
+    .cms-page-order button { cursor: pointer; padding: .35rem .65rem; }
+    .cms-page-order button:disabled { cursor: default; opacity: .4; }
+  </style>
+</head>
+<body>
+  <div th:replace="~{cms/fragments/layout :: adminHeader}"></div>
+  <main class="cms-admin-list cms-page-order">
+    <header class="cms-list-toolbar">
+      <h1>Order navigation</h1>
+      <a th:href="${adminUrls.pages}">Back to pages</a>
+    </header>
+    <p>Move pages within their sibling group. Changes apply immediately to navigation.
+      Only published pages appear on the site; draft and archived pages keep their positions for later publication.</p>
+    <p role="status" th:if="${message}" th:text="${message}"></p>
+    <p role="alert" th:if="${error}" th:text="${error}"></p>
+    <section th:each="group : ${groups}">
+      <h2 th:text="${group.title}">Root pages</h2>
+      <p th:if="${#lists.isEmpty(group.pages)}">No pages in this group.</p>
+      <table th:unless="${#lists.isEmpty(group.pages)}">
+        <thead><tr><th scope="col">Title</th><th scope="col">Status</th><th scope="col">Move</th></tr></thead>
+        <tbody>
+          <tr th:each="page, position : ${group.pages}">
+            <td><a th:href="${adminUrls.page(page.id)}" th:text="${page.title}">Page</a></td>
+            <td th:text="${page.status}">PUBLISHED</td>
+            <td class="order-actions">
+              <form method="post" th:action="${adminUrls.pageMove(page.id)}">
+                <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button name="direction" value="up" th:disabled="${position.first}" th:attr="aria-label=${'Move ' + page.title + ' up'}">↑ Up</button>
+              </form>
+              <form method="post" th:action="${adminUrls.pageMove(page.id)}">
+                <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button name="direction" value="down" th:disabled="${position.last}" th:attr="aria-label=${'Move ' + page.title + ' down'}">↓ Down</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

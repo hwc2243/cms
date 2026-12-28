@@ -37,6 +37,7 @@ public class PageEntity
         this.slug = builder.slug;
         this.title = builder.title;
         this.summary = builder.summary;
+        this.sortOrder = builder.sortOrder;
         this.status = builder.status;
         this.version = builder.version;
         this.publishedAt = builder.publishedAt;
@@ -52,6 +53,7 @@ public class PageEntity
         private String slug = null;
         private String title = null;
         private String summary = null;
+        private Integer sortOrder = null;
         private PageStatus status = null;
         private Integer version = null;
         private LocalDateTime publishedAt = null;
@@ -73,6 +75,11 @@ public class PageEntity
 
         public Builder summary(String summary) {
             this.summary = summary;
+            return this;
+        }
+
+        public Builder sortOrder(Integer sortOrder) {
+            this.sortOrder = sortOrder;
             return this;
         }
 

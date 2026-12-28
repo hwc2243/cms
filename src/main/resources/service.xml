@@ -6,6 +6,7 @@
     <attribute name="slug" type="string" />
     <attribute name="title" type="string" />
     <attribute name="summary" type="string" />
+    <attribute name="sortOrder" type="int" />
     <attribute name="status" type="enum" enum-values="DRAFT,PUBLISHED,ARCHIVED" />
     <attribute name="version" type="int" />
     <attribute name="publishedAt" type="datetime" />
