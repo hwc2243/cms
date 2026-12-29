@@ -22,6 +22,20 @@ implements Multitenant,  Serializable
   
   protected String summary = null;
   
+  protected String seoTitle = null;
+  
+  protected String metaDescription = null;
+  
+  protected String draftTitle = null;
+  
+  protected String draftSummary = null;
+  
+  protected String draftSeoTitle = null;
+  
+  protected String draftMetaDescription = null;
+  
+  protected Boolean draftMetadata = null;
+  
   protected Integer sortOrder = null;
   
   protected PageStatus status = null;
@@ -56,6 +70,13 @@ implements Multitenant,  Serializable
     this.slug = builder.slug;
     this.title = builder.title;
     this.summary = builder.summary;
+    this.seoTitle = builder.seoTitle;
+    this.metaDescription = builder.metaDescription;
+    this.draftTitle = builder.draftTitle;
+    this.draftSummary = builder.draftSummary;
+    this.draftSeoTitle = builder.draftSeoTitle;
+    this.draftMetaDescription = builder.draftMetaDescription;
+    this.draftMetadata = builder.draftMetadata;
     this.sortOrder = builder.sortOrder;
     this.status = builder.status;
     this.version = builder.version;
@@ -109,6 +130,83 @@ implements Multitenant,  Serializable
   public void setSummary (String summary)
   {
     this.summary = summary;
+  }
+  
+
+  public String getSeoTitle ()
+  {
+    return this.seoTitle;
+  }
+  
+  public void setSeoTitle (String seoTitle)
+  {
+    this.seoTitle = seoTitle;
+  }
+  
+
+  public String getMetaDescription ()
+  {
+    return this.metaDescription;
+  }
+  
+  public void setMetaDescription (String metaDescription)
+  {
+    this.metaDescription = metaDescription;
+  }
+  
+
+  public String getDraftTitle ()
+  {
+    return this.draftTitle;
+  }
+  
+  public void setDraftTitle (String draftTitle)
+  {
+    this.draftTitle = draftTitle;
+  }
+  
+
+  public String getDraftSummary ()
+  {
+    return this.draftSummary;
+  }
+  
+  public void setDraftSummary (String draftSummary)
+  {
+    this.draftSummary = draftSummary;
+  }
+  
+
+  public String getDraftSeoTitle ()
+  {
+    return this.draftSeoTitle;
+  }
+  
+  public void setDraftSeoTitle (String draftSeoTitle)
+  {
+    this.draftSeoTitle = draftSeoTitle;
+  }
+  
+
+  public String getDraftMetaDescription ()
+  {
+    return this.draftMetaDescription;
+  }
+  
+  public void setDraftMetaDescription (String draftMetaDescription)
+  {
+    this.draftMetaDescription = draftMetaDescription;
+  }
+  
+
+  public Boolean getDraftMetadata ()
+  {
+    return this.draftMetadata;
+  }
+  
+  public void setDraftMetadata (Boolean draftMetadata)
+  {
+    this.draftMetadata = draftMetadata;
   }
   
 
@@ -249,6 +347,20 @@ implements Multitenant,  Serializable
   
   private String summary = null;
   
+  private String seoTitle = null;
+  
+  private String metaDescription = null;
+  
+  private String draftTitle = null;
+  
+  private String draftSummary = null;
+  
+  private String draftSeoTitle = null;
+  
+  private String draftMetaDescription = null;
+  
+  private Boolean draftMetadata = null;
+  
   private Integer sortOrder = null;
   
   private PageStatus status = null;
@@ -287,6 +399,41 @@ implements Multitenant,  Serializable
 
     public Builder summary(String summary) {
       this.summary = summary;
+      return this;
+    }
+
+    public Builder seoTitle(String seoTitle) {
+      this.seoTitle = seoTitle;
+      return this;
+    }
+
+    public Builder metaDescription(String metaDescription) {
+      this.metaDescription = metaDescription;
+      return this;
+    }
+
+    public Builder draftTitle(String draftTitle) {
+      this.draftTitle = draftTitle;
+      return this;
+    }
+
+    public Builder draftSummary(String draftSummary) {
+      this.draftSummary = draftSummary;
+      return this;
+    }
+
+    public Builder draftSeoTitle(String draftSeoTitle) {
+      this.draftSeoTitle = draftSeoTitle;
+      return this;
+    }
+
+    public Builder draftMetaDescription(String draftMetaDescription) {
+      this.draftMetaDescription = draftMetaDescription;
+      return this;
+    }
+
+    public Builder draftMetadata(Boolean draftMetadata) {
+      this.draftMetadata = draftMetadata;
       return this;
     }
 

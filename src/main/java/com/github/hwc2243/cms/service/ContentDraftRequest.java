@@ -7,13 +7,19 @@ public record ContentDraftRequest(
     String title,
     String summary,
     List<PageComponentInput> components,
-    Long parentPageId
+    Long parentPageId,
+    String seoTitle,
+    String metaDescription
 ) {
+  public ContentDraftRequest(String slug, String title, String summary,
+      List<PageComponentInput> components, Long parentPageId) {
+    this(slug, title, summary, components, parentPageId, null, null);
+  }
   public ContentDraftRequest(
       String slug,
       String title,
       String summary,
       List<PageComponentInput> components) {
-    this(slug, title, summary, components, null);
+    this(slug, title, summary, components, null, null, null);
   }
 }

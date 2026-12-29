@@ -27,6 +27,34 @@ public interface BasePage<PAGE>
   public void setSummary (String summary);
   
 
+  public String getSeoTitle ();
+  public void setSeoTitle (String seoTitle);
+  
+
+  public String getMetaDescription ();
+  public void setMetaDescription (String metaDescription);
+  
+
+  public String getDraftTitle ();
+  public void setDraftTitle (String draftTitle);
+  
+
+  public String getDraftSummary ();
+  public void setDraftSummary (String draftSummary);
+  
+
+  public String getDraftSeoTitle ();
+  public void setDraftSeoTitle (String draftSeoTitle);
+  
+
+  public String getDraftMetaDescription ();
+  public void setDraftMetaDescription (String draftMetaDescription);
+  
+
+  public Boolean getDraftMetadata ();
+  public void setDraftMetadata (Boolean draftMetadata);
+  
+
   public Integer getSortOrder ();
   public void setSortOrder (Integer sortOrder);
   

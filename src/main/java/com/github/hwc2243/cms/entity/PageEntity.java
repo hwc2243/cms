@@ -37,6 +37,13 @@ public class PageEntity
         this.slug = builder.slug;
         this.title = builder.title;
         this.summary = builder.summary;
+        this.seoTitle = builder.seoTitle;
+        this.metaDescription = builder.metaDescription;
+        this.draftTitle = builder.draftTitle;
+        this.draftSummary = builder.draftSummary;
+        this.draftSeoTitle = builder.draftSeoTitle;
+        this.draftMetaDescription = builder.draftMetaDescription;
+        this.draftMetadata = builder.draftMetadata;
         this.sortOrder = builder.sortOrder;
         this.status = builder.status;
         this.version = builder.version;
@@ -53,6 +60,13 @@ public class PageEntity
         private String slug = null;
         private String title = null;
         private String summary = null;
+        private String seoTitle = null;
+        private String metaDescription = null;
+        private String draftTitle = null;
+        private String draftSummary = null;
+        private String draftSeoTitle = null;
+        private String draftMetaDescription = null;
+        private Boolean draftMetadata = null;
         private Integer sortOrder = null;
         private PageStatus status = null;
         private Integer version = null;
@@ -75,6 +89,41 @@ public class PageEntity
 
         public Builder summary(String summary) {
             this.summary = summary;
+            return this;
+        }
+
+        public Builder seoTitle(String seoTitle) {
+            this.seoTitle = seoTitle;
+            return this;
+        }
+
+        public Builder metaDescription(String metaDescription) {
+            this.metaDescription = metaDescription;
+            return this;
+        }
+
+        public Builder draftTitle(String draftTitle) {
+            this.draftTitle = draftTitle;
+            return this;
+        }
+
+        public Builder draftSummary(String draftSummary) {
+            this.draftSummary = draftSummary;
+            return this;
+        }
+
+        public Builder draftSeoTitle(String draftSeoTitle) {
+            this.draftSeoTitle = draftSeoTitle;
+            return this;
+        }
+
+        public Builder draftMetaDescription(String draftMetaDescription) {
+            this.draftMetaDescription = draftMetaDescription;
+            return this;
+        }
+
+        public Builder draftMetadata(Boolean draftMetadata) {
+            this.draftMetadata = draftMetadata;
             return this;
         }
 

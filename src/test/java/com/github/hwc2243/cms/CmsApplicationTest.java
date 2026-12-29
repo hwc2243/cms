@@ -91,6 +91,81 @@ class CmsApplicationTest {
 
   @Test
   @Transactional
+  void pageMetadataAndContentPublishTogether() throws Exception {
+    mockMvc.perform(post("/admin/pages").param("slug", "seo-test").param("title", "Original title")
+        .param("summary", "Original summary").param("seoTitle", "Original SEO")
+        .param("metaDescription", "Original description").param("componentType", "RICH_TEXT")
+        .param("heading", "").param("body", "<p>Original content</p>").param("primaryAssetId", ""))
+        .andExpect(status().is3xxRedirection());
+    var page = testPageService.fetchByParentPageIdAndSlug(null, "seo-test");
+    mockMvc.perform(post("/admin/pages/" + page.getId() + "/publish")).andExpect(status().is3xxRedirection());
+    mockMvc.perform(post("/admin/pages/" + page.getId() + "/draft")
+        .param("slug", "seo-test").param("title", "New title").param("summary", "New summary")
+        .param("seoTitle", "New <SEO> & title").param("metaDescription", "Description \"quoted\" & safe")
+        .param("componentType", "RICH_TEXT").param("heading", "")
+        .param("body", "<p>New content</p>").param("primaryAssetId", ""))
+        .andExpect(status().is3xxRedirection());
+    mockMvc.perform(get("/content/seo-test"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("<title>Original SEO</title>")))
+        .andExpect(content().string(containsString("Original summary")))
+        .andExpect(content().string(containsString("Original content")));
+    mockMvc.perform(get("/admin/pages/" + page.getId() + "/preview"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("New &lt;SEO&gt; &amp; title")))
+        .andExpect(content().string(containsString("New content")));
+    mockMvc.perform(get("/admin/pages/" + page.getId()))
+        .andExpect(content().string(containsString("New &lt;SEO&gt; &amp; title")));
+    mockMvc.perform(post("/admin/pages/" + page.getId() + "/publish")).andExpect(status().is3xxRedirection());
+    mockMvc.perform(get("/content/seo-test"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("<title>New &lt;SEO&gt; &amp; title</title>")))
+        .andExpect(content().string(containsString("Description &quot;quoted&quot; &amp; safe")))
+        .andExpect(content().string(containsString("New summary")))
+        .andExpect(content().string(containsString("New content")));
+    mockMvc.perform(post("/admin/pages/" + page.getId() + "/draft")
+        .param("slug", "seo-test").param("title", "Fallback title").param("seoTitle", "")
+        .param("metaDescription", "").param("componentType", "RICH_TEXT")
+        .param("heading", "").param("body", "<p>New content</p>").param("primaryAssetId", ""));
+    mockMvc.perform(post("/admin/pages/" + page.getId() + "/publish"));
+    mockMvc.perform(get("/content/seo-test")).andExpect(status().isOk())
+        .andExpect(content().string(containsString("<title>Fallback title</title>")))
+        .andExpect(content().string(org.hamcrest.Matchers.not(containsString("name=\"description\""))));
+  }
+
+  @Test
+  @Transactional
+  void publishButtonSavesSubmittedPageAndMetadata() throws Exception {
+    mockMvc.perform(post("/admin/pages/create-and-publish").param("slug", "one-button")
+        .param("title", "First title").param("seoTitle", "First SEO").param("metaDescription", "First description")
+        .param("componentType", "RICH_TEXT").param("heading", "").param("body", "<p>First body</p>")
+        .param("primaryAssetId", ""))
+        .andExpect(status().is3xxRedirection());
+    var page = testPageService.fetchByParentPageIdAndSlug(null, "one-button");
+    org.junit.jupiter.api.Assertions.assertEquals(com.github.hwc2243.cms.model.PageStatus.PUBLISHED, page.getStatus());
+    mockMvc.perform(post("/admin/pages/" + page.getId() + "/save-and-publish")
+        .param("slug", "one-button").param("title", "New title").param("seoTitle", "New SEO")
+        .param("metaDescription", "New description").param("componentType", "RICH_TEXT")
+        .param("heading", "").param("body", "<p>New body</p>").param("primaryAssetId", ""))
+        .andExpect(status().is3xxRedirection());
+    mockMvc.perform(get("/content/one-button")).andExpect(status().isOk())
+        .andExpect(content().string(containsString("<title>New SEO</title>")))
+        .andExpect(content().string(containsString("New description")))
+        .andExpect(content().string(containsString("New body")));
+  }
+
+  @Test
+  void failedCreateAndPublishDoesNotLeaveAPartialDraft() throws Exception {
+    mockMvc.perform(post("/admin/pages/create-and-publish").param("slug", "failed-publish-rollback")
+        .param("title", "No components").param("seoTitle", "SEO").param("metaDescription", "Description"))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/admin/pages/new"));
+    org.junit.jupiter.api.Assertions.assertNull(
+        testPageService.fetchByParentPageIdAndSlug(null, "failed-publish-rollback"));
+  }
+
+  @Test
+  @Transactional
   void singlePageComponentRetainsCommasOnCreateAndUpdate() throws Exception {
     String body = "<p>Whether you're stepping onto the mat or looking to level up your training, our Winter 2027 session starts in January.</p>";
     String heading = "Karate, ages 5+";

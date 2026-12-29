@@ -38,6 +38,8 @@ public class ContentRenderer {
         .addProtocols("a", "href", "http", "https", "mailto")
         .addProtocols("img", "src", "http", "https")
         .addAttributes("img", "class", "data-cms-asset-id")
+        .addAttributes("td", "colspan", "rowspan", "data-colwidth")
+        .addAttributes("th", "colspan", "rowspan", "data-colwidth")
         .addAttributes("p", "class")
         // Style is retained only long enough for sanitize() to extract a safe
         // color declaration. No arbitrary style is emitted.

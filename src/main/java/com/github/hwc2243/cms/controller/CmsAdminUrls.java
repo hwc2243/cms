@@ -27,6 +27,8 @@ public final class CmsAdminUrls {
     return pages + "/new";
   }
 
+  public String getCreateAndPublishPage() { return pages + "/create-and-publish"; }
+
   public String getPageOrder() { return pages + "/order"; }
 
   public String pageMove(Long pageId) { return page(pageId) + "/move"; }
@@ -77,6 +79,10 @@ public final class CmsAdminUrls {
 
   public String pagePublish(Long pageId) {
     return page(pageId) + "/publish";
+  }
+
+  public String pageSaveAndPublish(Long pageId) {
+    return page(pageId) + "/save-and-publish";
   }
 
   public String pageArchive(Long pageId) {

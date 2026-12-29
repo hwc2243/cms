@@ -12,6 +12,8 @@ public record RenderedPage(
     PageStatus status,
     Integer version,
     LocalDateTime publishedAt,
-    List<RenderedPageComponent> components
+    List<RenderedPageComponent> components,
+    String seoTitle,
+    String metaDescription
 ) {
 }

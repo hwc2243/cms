@@ -4,7 +4,9 @@
   <link rel="stylesheet" th:href="@{/css/cms-content-media.css}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title th:text="${page.title}">Page preview</title>
+  <title th:text="${page.seoTitle != null and !page.seoTitle.isBlank() ? page.seoTitle : page.title}">Page preview</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta th:if="${page.metaDescription != null and !page.metaDescription.isBlank()}" name="description" th:content="${page.metaDescription}">
   <th:block th:replace="~{cms/fragments/layout :: adminHead}"></th:block>
 </head>
 <body>

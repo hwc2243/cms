@@ -60,6 +60,7 @@ public class ContentManagementService {
     validateAssets(request.components());
     LocalDateTime now = LocalDateTime.now();
     PageDTO page = pageFromRequest(request);
+    setDraftMetadata(page, request);
     page.setParentPageId(request.parentPageId());
     page.setOrganizationId(tenantDiscriminator.getOrganizationId());
     page.setStatus(PageStatus.DRAFT);
@@ -89,8 +90,7 @@ public class ContentManagementService {
     page.setSlug(request.slug());
     page.setParentPageId(request.parentPageId());
     page.setOrganizationId(tenantDiscriminator.getOrganizationId());
-    page.setTitle(request.title());
-    page.setSummary(request.summary());
+    setDraftMetadata(page, request);
     page.setUpdatedAt(LocalDateTime.now());
     page.setUpdatedBy(actor);
     PageDTO saved = pageService.update(page);
@@ -99,11 +99,27 @@ public class ContentManagementService {
     return saved;
   }
 
+  /** Saves the submitted editor state and publishes it in one transaction. */
+  @Transactional(rollbackFor = Exception.class)
+  @CacheEvict(cacheNames = "publishedContent", allEntries = true)
+  public PageDTO saveAndPublish(Long pageId, ContentDraftRequest request, String actor)
+      throws ServiceException {
+    updateDraft(pageId, request, actor);
+    return publishPage(pageId, actor);
+  }
+
+  @Transactional(rollbackFor = Exception.class)
+  @CacheEvict(cacheNames = "publishedContent", allEntries = true)
+  public PageDTO createAndPublish(ContentDraftRequest request, String actor) throws ServiceException {
+    PageDTO page = createDraft(request, actor);
+    return publishPage(page.getId(), actor);
+  }
+
   @Transactional(readOnly = true)
   public RenderedPage previewPage(Long pageId) throws ServiceException {
     PageDTO page = requiredPage(pageId);
     List<PageComponentDTO> blocks = previewBlocks(pageId);
-    return renderPage(page, blocks);
+    return renderPage(draftMetadata(page), blocks);
   }
 
   @Cacheable(cacheNames = "publishedContent", key = "#slug")
@@ -145,21 +161,36 @@ public class ContentManagementService {
   }
 
   @Transactional
-  @CacheEvict(cacheNames = "publishedContent", key = "#result.slug")
+  @CacheEvict(cacheNames = "publishedContent", allEntries = true)
   public PageDTO publishPage(Long pageId, String actor) throws ServiceException {
     PageDTO page = requiredPage(pageId);
     List<PageComponentDTO> drafts = blocksFor(pageId, PageComponentContentState.DRAFT);
-    if (drafts.isEmpty()) {
+    if (drafts.isEmpty() && !(Boolean.TRUE.equals(page.getDraftMetadata())
+        && !blocksFor(pageId, PageComponentContentState.PUBLISHED).isEmpty())) {
       throw new ServiceException("Cannot publish a page without draft blocks: " + pageId);
     }
 
-    validateAssetsFromDtos(drafts);
-    List<PageComponentDTO> publicationBlocks = previewBlocks(pageId);
-    deleteBlocks(pageId, PageComponentContentState.PUBLISHED);
-    for (PageComponentDTO block : publicationBlocks) {
-      copyBlock(block, PageComponentContentState.PUBLISHED);
+    if (!drafts.isEmpty()) {
+      validateAssetsFromDtos(drafts);
+      List<PageComponentDTO> publicationBlocks = previewBlocks(pageId);
+      deleteBlocks(pageId, PageComponentContentState.PUBLISHED);
+      for (PageComponentDTO block : publicationBlocks) {
+        copyBlock(block, PageComponentContentState.PUBLISHED);
+      }
+      deleteBlocks(pageId, PageComponentContentState.DRAFT);
     }
-    deleteBlocks(pageId, PageComponentContentState.DRAFT);
+
+    if (Boolean.TRUE.equals(page.getDraftMetadata())) {
+      page.setTitle(page.getDraftTitle());
+      page.setSummary(page.getDraftSummary());
+      page.setSeoTitle(page.getDraftSeoTitle());
+      page.setMetaDescription(page.getDraftMetaDescription());
+      page.setDraftTitle(null);
+      page.setDraftSummary(null);
+      page.setDraftSeoTitle(null);
+      page.setDraftMetaDescription(null);
+      page.setDraftMetadata(false);
+    }
 
     page.setStatus(PageStatus.PUBLISHED);
     page.setVersion(page.getVersion() == null ? 1 : page.getVersion() + 1);
@@ -170,7 +201,7 @@ public class ContentManagementService {
   }
 
   @Transactional
-  @CacheEvict(cacheNames = "publishedContent", key = "#result.slug")
+  @CacheEvict(cacheNames = "publishedContent", allEntries = true)
   public PageDTO archivePage(Long pageId, String actor) throws ServiceException {
     PageDTO page = requiredPage(pageId);
     page.setStatus(PageStatus.ARCHIVED);
@@ -184,6 +215,25 @@ public class ContentManagementService {
     page.setSlug(request.slug());
     page.setTitle(request.title());
     page.setSummary(request.summary());
+    return page;
+  }
+
+  private void setDraftMetadata(PageDTO page, ContentDraftRequest request) {
+    page.setDraftTitle(request.title());
+    page.setDraftSummary(request.summary());
+    page.setDraftSeoTitle(request.seoTitle());
+    page.setDraftMetaDescription(request.metaDescription());
+    page.setDraftMetadata(true);
+  }
+
+  /** Applies editable values to a detached DTO for the editor and preview. */
+  public PageDTO draftMetadata(PageDTO page) {
+    if (Boolean.TRUE.equals(page.getDraftMetadata())) {
+      page.setTitle(page.getDraftTitle());
+      page.setSummary(page.getDraftSummary());
+      page.setSeoTitle(page.getDraftSeoTitle());
+      page.setMetaDescription(page.getDraftMetaDescription());
+    }
     return page;
   }
 
@@ -327,7 +377,8 @@ public class ContentManagementService {
           block.getContentState() == PageComponentContentState.DRAFT));
     }
     return new RenderedPage(page.getId(), page.getSlug(), page.getTitle(), page.getSummary(),
-        page.getStatus(), page.getVersion(), page.getPublishedAt(), renderedBlocks);
+        page.getStatus(), page.getVersion(), page.getPublishedAt(), renderedBlocks,
+        page.getSeoTitle(), page.getMetaDescription());
   }
 
   private List<PageComponentDTO> previewBlocks(Long pageId) throws ServiceException {
@@ -364,6 +415,9 @@ public class ContentManagementService {
     }
     if (request.title() == null || request.title().isBlank()) {
       throw new ServiceException("Title is required");
+    }
+    if (request.seoTitle() != null && request.seoTitle().length() > 255) {
+      throw new ServiceException("SEO title must be at most 255 characters");
     }
     for (PageComponentInput block : request.components() == null ? List.<PageComponentInput>of() : request.components()) {
       if (block.blockType() == null) {

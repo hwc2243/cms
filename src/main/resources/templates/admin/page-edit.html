@@ -63,6 +63,11 @@
       </label>
       <label>Title <input name="title" required th:value="${page.title}"></label>
       <label>Summary <textarea name="summary" th:text="${page.summary}"></textarea></label>
+      <h3>Search engines</h3>
+      <label>SEO title <input name="seoTitle" maxlength="255" th:value="${page.seoTitle}"></label>
+      <small class="muted">Optional. When empty, the page title is used.</small>
+      <label>Meta description <textarea name="metaDescription" th:text="${page.metaDescription}"></textarea></label>
+      <small class="muted">Optional. These changes appear on the site when the page is published.</small>
     </section>
 
     <div id="components">
@@ -116,16 +121,13 @@
 
     <div class="actions">
       <button class="primary" type="submit">Save draft</button>
+      <button class="publish" type="submit" th:formaction="${newPage ? adminUrls.createAndPublishPage : adminUrls.pageSaveAndPublish(page.id)}">Publish</button>
       <a th:href="${adminUrls.pages}" onclick="return confirmCancel();">Cancel</a>
       <a th:if="${!newPage}" th:href="${adminUrls.pagePreview(page.id)}">Preview</a>
     </div>
   </form>
 
   <div class="actions" th:if="${!newPage}">
-    <form th:action="${adminUrls.pagePublish(page.id)}" method="post">
-      <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-      <button class="publish">Publish</button>
-    </form>
     <form th:action="${adminUrls.pageArchive(page.id)}" method="post">
       <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
       <button class="danger">Archive</button>

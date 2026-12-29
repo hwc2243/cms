@@ -5,6 +5,7 @@ import Color from '@tiptap/extension-color';
 import { Extension } from '@tiptap/core';
 import { CmsLink, isSafeLinkUrl } from './link';
 import { CmsImage, CmsImageClear } from './image';
+import { CmsTable, CmsTableCell, CmsTableHeader, CmsTableRoles, CmsTableRow } from './table';
 
 const TextAlign = Extension.create({
   name: 'textAlign',
@@ -99,7 +100,8 @@ export function mountRichTextEditor(root) {
   const createEditor = (html) => {
     editor = new Editor({
     element: editorElement,
-    extensions: [StarterKit, TextStyle, Color, TextAlign, CmsLink, CmsImage, CmsImageClear],
+    extensions: [StarterKit, TextStyle, Color, TextAlign, CmsLink, CmsImage, CmsImageClear,
+      CmsTable, CmsTableRow, CmsTableCell, CmsTableHeader, CmsTableRoles],
     content: html,
     editorProps: {
       handleDOMEvents: {
@@ -195,6 +197,18 @@ export function mountRichTextEditor(root) {
       editor.chain().focus().updateAttributes('cmsImage', { placement: button.dataset.imagePlacement }).run();
     });
   });
+  const tableCommands = {
+    '[data-table-insert]': () => editor.chain().focus().insertCmsTable().run(),
+    '[data-table-add-row]': () => editor.chain().focus().addCmsTableRow().run(),
+    '[data-table-delete-row]': () => editor.chain().focus().deleteCmsTableRow().run(),
+    '[data-table-add-column]': () => editor.chain().focus().addCmsTableColumn().run(),
+    '[data-table-delete-column]': () => editor.chain().focus().deleteCmsTableColumn().run(),
+    '[data-table-header]': () => editor.chain().focus().toggleCmsTableHeader().run(),
+    '[data-table-delete]': () => editor.chain().focus().deleteCmsTable().run(),
+  };
+  Object.entries(tableCommands).forEach(([selector, command]) => {
+    on(toolbar?.querySelector(selector), 'click', command);
+  });
   on(toolbar?.querySelector('[data-image-remove]'), 'click', () => {
     if (editor.isActive('cmsImage')) editor.chain().focus().deleteSelection().run();
   });
@@ -281,6 +295,8 @@ export function mountRichTextEditor(root) {
       button.classList.toggle('is-active', !!button.dataset.imagePlacement
         && editor.isActive('cmsImage', { placement: button.dataset.imagePlacement }));
     });
+    toolbar?.querySelectorAll('[data-table-add-row], [data-table-delete-row], [data-table-add-column], [data-table-delete-column], [data-table-header], [data-table-delete]')
+      .forEach(button => { button.disabled = !editor.isActive('table'); });
   };
 
   root.querySelectorAll('[data-command]').forEach((button) => {

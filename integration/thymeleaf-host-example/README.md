@@ -273,6 +273,47 @@ Existing values are preserved. Titles, headings, keys, and other short strings
 retain their existing mappings. Keep the `text` declarations in `service.xml`;
 editing generated entity annotations directly would be overwritten on a build.
 
+## Rich-text tables
+
+The shared Tiptap editor includes table controls for inserting a table, adding
+and deleting rows or columns, toggling the header row, and deleting the table.
+Table markup is stored as part of the component body. The CMS sanitizer keeps
+table structure and safe cell span/width attributes; public pages load the
+content stylesheet for readable table borders and headers. Hosts using the CMS
+public content templates should include `/css/cms-content-media.css`.
+
+## Page SEO metadata
+
+The page editor provides an optional SEO title and meta description. The public
+title falls back to the visible page title when the SEO title is blank; no
+description tag is emitted when the description is blank. The title, summary,
+SEO title and description are saved as a draft and become public with the
+content when the page is published. The editor's Publish button saves and
+publishes the currently submitted page in one transaction. Preview shows draft
+metadata and is marked `noindex, nofollow`.
+
+Host templates that override `cms/page` should use `currentPage.seoTitle` and
+`currentPage.metaDescription` in their HTML head with escaped Thymeleaf output.
+The existing `currentPage.title` remains the visible and navigation title.
+Slug and parent changes retain their existing immediate behavior.
+
+Existing databases need the nullable columns added before the new CMS starts.
+With Spring Boot's default naming strategy, PostgreSQL hosts can apply:
+
+```sql
+ALTER TABLE page ADD COLUMN IF NOT EXISTS seo_title varchar(255);
+ALTER TABLE page ADD COLUMN IF NOT EXISTS meta_description text;
+ALTER TABLE page ADD COLUMN IF NOT EXISTS draft_title varchar(255);
+ALTER TABLE page ADD COLUMN IF NOT EXISTS draft_summary varchar(255);
+ALTER TABLE page ADD COLUMN IF NOT EXISTS draft_seo_title varchar(255);
+ALTER TABLE page ADD COLUMN IF NOT EXISTS draft_meta_description text;
+ALTER TABLE page ADD COLUMN IF NOT EXISTS draft_metadata boolean;
+```
+
+Existing title and summary values continue as published values; no backfill is
+required. USMA supplies upgrade 1.0.10, and its schema updater adds the columns
+before the application starts using them.
+
 ## Navigation ordering
 
 The Pages screen links to **Order navigation** at `${cms.adminPagesPath}/order`

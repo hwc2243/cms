@@ -126,6 +126,8 @@ public abstract class AbstractPageAdminController extends AbstractAdminControlle
       @RequestParam("title") String title,
       @RequestParam(value = "summary", required = false, defaultValue = "") String summary,
       @RequestParam(value = "parentPageId", required = false) Long parentPageId,
+      @RequestParam(value = "seoTitle", required = false, defaultValue = "") String seoTitle,
+      @RequestParam(value = "metaDescription", required = false, defaultValue = "") String metaDescription,
       jakarta.servlet.http.HttpServletRequest httpRequest,
       RedirectAttributes attributes) throws ServiceException {
     authorization.require(CmsAdminAction.CREATE_DRAFT, null);
@@ -133,9 +135,32 @@ public abstract class AbstractPageAdminController extends AbstractAdminControlle
       ContentDraftRequest request = new ContentDraftRequest(
           slug, title, summary, inputs(parameters(httpRequest, "componentType"),
               parameters(httpRequest, "heading"), parameters(httpRequest, "body"),
-              parameters(httpRequest, "primaryAssetId")), parentPageId);
+              parameters(httpRequest, "primaryAssetId")), parentPageId, seoTitle, metaDescription);
       PageDTO page = contentManagementService.createDraft(request, getCurrentActor());
       attributes.addFlashAttribute("message", "Draft page created.");
+      return "redirect:" + adminUrls().page(page.getId());
+    } catch (ServiceException ex) {
+      attributes.addFlashAttribute("error", ex.getMessage());
+      return "redirect:" + adminUrls().getNewPage();
+    }
+  }
+
+  @PostMapping("/create-and-publish")
+  public String createAndPublish(@RequestParam("slug") String slug, @RequestParam("title") String title,
+      @RequestParam(value = "summary", required = false, defaultValue = "") String summary,
+      @RequestParam(value = "parentPageId", required = false) Long parentPageId,
+      @RequestParam(value = "seoTitle", required = false, defaultValue = "") String seoTitle,
+      @RequestParam(value = "metaDescription", required = false, defaultValue = "") String metaDescription,
+      jakarta.servlet.http.HttpServletRequest httpRequest, RedirectAttributes attributes) throws ServiceException {
+    authorization.require(CmsAdminAction.CREATE_DRAFT, null);
+    authorization.require(CmsAdminAction.PUBLISH, null);
+    try {
+      ContentDraftRequest request = new ContentDraftRequest(slug, title, summary,
+          inputs(parameters(httpRequest, "componentType"), parameters(httpRequest, "heading"),
+              parameters(httpRequest, "body"), parameters(httpRequest, "primaryAssetId")),
+          parentPageId, seoTitle, metaDescription);
+      PageDTO page = contentManagementService.createAndPublish(request, getCurrentActor());
+      attributes.addFlashAttribute("message", "Page published.");
       return "redirect:" + adminUrls().page(page.getId());
     } catch (ServiceException ex) {
       attributes.addFlashAttribute("error", ex.getMessage());
@@ -147,7 +172,7 @@ public abstract class AbstractPageAdminController extends AbstractAdminControlle
   public String edit(@PathVariable("pageId") Long pageId, Model model) throws ServiceException {
     authorization.require(CmsAdminAction.EDIT_DRAFT, pageId);
     PageDTO page = requiredPage(pageId);
-    model.addAttribute("page", page);
+    model.addAttribute("page", contentManagementService.draftMetadata(page));
     model.addAttribute("components", editableComponents(pageId));
     model.addAttribute("assets", publishedAssets());
     model.addAttribute("parentPages", pageService.findAll());
@@ -163,6 +188,8 @@ public abstract class AbstractPageAdminController extends AbstractAdminControlle
       @RequestParam("title") String title,
       @RequestParam(value = "summary", required = false, defaultValue = "") String summary,
       @RequestParam(value = "parentPageId", required = false) Long parentPageId,
+      @RequestParam(value = "seoTitle", required = false, defaultValue = "") String seoTitle,
+      @RequestParam(value = "metaDescription", required = false, defaultValue = "") String metaDescription,
       jakarta.servlet.http.HttpServletRequest httpRequest,
       RedirectAttributes attributes) throws ServiceException {
     authorization.require(CmsAdminAction.EDIT_DRAFT, pageId);
@@ -170,8 +197,32 @@ public abstract class AbstractPageAdminController extends AbstractAdminControlle
       contentManagementService.updateDraft(pageId,
           new ContentDraftRequest(slug, title, summary,
             inputs(parameters(httpRequest, "componentType"), parameters(httpRequest, "heading"),
-                parameters(httpRequest, "body"), parameters(httpRequest, "primaryAssetId")), parentPageId), getCurrentActor());
+                parameters(httpRequest, "body"), parameters(httpRequest, "primaryAssetId")), parentPageId,
+              seoTitle, metaDescription), getCurrentActor());
       attributes.addFlashAttribute("message", "Draft saved.");
+    } catch (ServiceException ex) {
+      attributes.addFlashAttribute("error", ex.getMessage());
+    }
+    return "redirect:" + adminUrls().page(pageId);
+  }
+
+  @PostMapping("/{pageId}/save-and-publish")
+  public String saveAndPublish(@PathVariable("pageId") Long pageId,
+      @RequestParam("slug") String slug, @RequestParam("title") String title,
+      @RequestParam(value = "summary", required = false, defaultValue = "") String summary,
+      @RequestParam(value = "parentPageId", required = false) Long parentPageId,
+      @RequestParam(value = "seoTitle", required = false, defaultValue = "") String seoTitle,
+      @RequestParam(value = "metaDescription", required = false, defaultValue = "") String metaDescription,
+      jakarta.servlet.http.HttpServletRequest httpRequest, RedirectAttributes attributes) throws ServiceException {
+    authorization.require(CmsAdminAction.EDIT_DRAFT, pageId);
+    authorization.require(CmsAdminAction.PUBLISH, pageId);
+    try {
+      ContentDraftRequest request = new ContentDraftRequest(slug, title, summary,
+          inputs(parameters(httpRequest, "componentType"), parameters(httpRequest, "heading"),
+              parameters(httpRequest, "body"), parameters(httpRequest, "primaryAssetId")),
+          parentPageId, seoTitle, metaDescription);
+      contentManagementService.saveAndPublish(pageId, request, getCurrentActor());
+      attributes.addFlashAttribute("message", "Page published.");
     } catch (ServiceException ex) {
       attributes.addFlashAttribute("error", ex.getMessage());
     }

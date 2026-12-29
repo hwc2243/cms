@@ -6,6 +6,13 @@
     <attribute name="slug" type="string" />
     <attribute name="title" type="string" />
     <attribute name="summary" type="string" />
+    <attribute name="seoTitle" type="string" />
+    <attribute name="metaDescription" type="text" />
+    <attribute name="draftTitle" type="string" />
+    <attribute name="draftSummary" type="string" />
+    <attribute name="draftSeoTitle" type="string" />
+    <attribute name="draftMetaDescription" type="text" />
+    <attribute name="draftMetadata" type="boolean" />
     <attribute name="sortOrder" type="int" />
     <attribute name="status" type="enum" enum-values="DRAFT,PUBLISHED,ARCHIVED" />
     <attribute name="version" type="int" />

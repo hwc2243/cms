@@ -4,7 +4,8 @@
   <link rel="stylesheet" th:href="@{/css/cms-content-media.css}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title th:text="${currentPage.title}">CMS page</title>
+  <title th:text="${currentPage.seoTitle != null and !currentPage.seoTitle.isBlank() ? currentPage.seoTitle : currentPage.title}">CMS page</title>
+  <meta th:if="${currentPage.metaDescription != null and !currentPage.metaDescription.isBlank()}" name="description" th:content="${currentPage.metaDescription}">
   <style>
     body { color: #202124; font-family: system-ui, sans-serif; line-height: 1.6; margin: 0 auto; max-width: 70rem; padding: 2rem 1rem; }
     header { border-bottom: 1px solid #ddd; margin-bottom: 2rem; padding-bottom: 1.5rem; }

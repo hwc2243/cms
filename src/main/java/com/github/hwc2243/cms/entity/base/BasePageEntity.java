@@ -51,6 +51,27 @@ public abstract class BasePageEntity extends AbstractBaseEntity
   protected String summary = null;
   
   @Column
+  protected String seoTitle = null;
+  
+  @Column(columnDefinition = "text")
+  protected String metaDescription = null;
+  
+  @Column
+  protected String draftTitle = null;
+  
+  @Column
+  protected String draftSummary = null;
+  
+  @Column
+  protected String draftSeoTitle = null;
+  
+  @Column(columnDefinition = "text")
+  protected String draftMetaDescription = null;
+  
+  @Column
+  protected Boolean draftMetadata = null;
+  
+  @Column
   protected Integer sortOrder = null;
   
   @Column
@@ -130,6 +151,83 @@ public abstract class BasePageEntity extends AbstractBaseEntity
   public void setSummary (String summary)
   {
     this.summary = summary;
+  }
+  
+
+  public String getSeoTitle ()
+  {
+    return this.seoTitle;
+  }
+  
+  public void setSeoTitle (String seoTitle)
+  {
+    this.seoTitle = seoTitle;
+  }
+  
+
+  public String getMetaDescription ()
+  {
+    return this.metaDescription;
+  }
+  
+  public void setMetaDescription (String metaDescription)
+  {
+    this.metaDescription = metaDescription;
+  }
+  
+
+  public String getDraftTitle ()
+  {
+    return this.draftTitle;
+  }
+  
+  public void setDraftTitle (String draftTitle)
+  {
+    this.draftTitle = draftTitle;
+  }
+  
+
+  public String getDraftSummary ()
+  {
+    return this.draftSummary;
+  }
+  
+  public void setDraftSummary (String draftSummary)
+  {
+    this.draftSummary = draftSummary;
+  }
+  
+
+  public String getDraftSeoTitle ()
+  {
+    return this.draftSeoTitle;
+  }
+  
+  public void setDraftSeoTitle (String draftSeoTitle)
+  {
+    this.draftSeoTitle = draftSeoTitle;
+  }
+  
+
+  public String getDraftMetaDescription ()
+  {
+    return this.draftMetaDescription;
+  }
+  
+  public void setDraftMetaDescription (String draftMetaDescription)
+  {
+    this.draftMetaDescription = draftMetaDescription;
+  }
+  
+
+  public Boolean getDraftMetadata ()
+  {
+    return this.draftMetadata;
+  }
+  
+  public void setDraftMetadata (Boolean draftMetadata)
+  {
+    this.draftMetadata = draftMetadata;
   }
   
 

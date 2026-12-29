@@ -10,6 +10,9 @@ img.cms-image-block { float: none; clear: both; }
 p.cms-image-clear { clear: both; margin: 0; padding: 0; height: 0; }
 .rich-text-editor img.ProseMirror-selectednode { outline: 2px solid #4656c8; }
 .rich-text-editor p.cms-image-clear { height: .7rem; border-bottom: 1px dashed #adb5bd; }
+.cms-media-content table { border-collapse: collapse; margin: 1rem 0; table-layout: fixed; width: 100%; }
+.cms-media-content th, .cms-media-content td { border: 1px solid #adb5bd; min-width: 1.2rem; padding: .5rem; vertical-align: top; }
+.cms-media-content th { background: #f1f3f5; font-weight: 650; text-align: left; }
 @media (max-width: 600px) {
   img.cms-image { float: none; clear: both; width: 100%; margin: .5rem 0 1rem; }
 }

@@ -8,7 +8,8 @@
     "@tiptap/core": "3.0.0",
     "@tiptap/extension-color": "3.0.0",
     "@tiptap/extension-text-style": "3.0.0",
-    "@tiptap/starter-kit": "3.0.0"
+    "@tiptap/starter-kit": "3.0.0",
+    "prosemirror-tables": "1.8.5"
   },
   "devDependencies": {
     "esbuild": "0.25.12"
