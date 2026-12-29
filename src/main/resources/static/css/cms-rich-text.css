@@ -24,6 +24,7 @@
 .editor-toolbar .image-popup label { margin: 0; font-size: .8rem; }
 .editor-toolbar .image-popup input, .editor-toolbar .image-popup select { box-sizing: border-box; width: 100%; margin: 0; padding: .3rem; font: inherit; }
 .editor-toolbar button:disabled { opacity: .4; cursor: default; }
+.editor-toolbar .cms-table-row-icon { transform: rotate(90deg); }
 .editor-toolbar .color-button { min-width: 2.7rem; }
 .editor-toolbar .color-underline { border-color: var(--cms-text-color, #000); }
 .editor-toolbar input[type="color"] { width: 100%; height: 2.2rem; padding: .15rem; }
