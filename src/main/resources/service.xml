@@ -36,10 +36,10 @@
     <attribute name="sortOrder" type="int" />
     <attribute name="blockType" type="enum" enum-values="MARKDOWN,RICH_TEXT,HERO,IMAGE_BANNER,DOCUMENT_LIST,CALLOUT,CARD_GRID,VIDEO" />
     <attribute name="heading" type="string" />
-    <attribute name="body" type="string" />
+    <attribute name="body" type="text" />
     <attribute name="primaryAssetId" type="long" />
-    <attribute name="secondaryAssetIds" type="string" />
-    <attribute name="metadataJson" type="string" />
+    <attribute name="secondaryAssetIds" type="text" />
+    <attribute name="metadataJson" type="text" />
     <attribute name="visible" type="boolean" />
     <attribute name="contentState" type="enum" enum-values="DRAFT,PUBLISHED" />
 
@@ -63,10 +63,10 @@
     <attribute name="title" type="string" />
     <attribute name="blockType" type="enum" enum-values="MARKDOWN,RICH_TEXT,HERO,IMAGE_BANNER,DOCUMENT_LIST,CALLOUT,CARD_GRID,VIDEO" />
     <attribute name="heading" type="string" />
-    <attribute name="body" type="string" />
+    <attribute name="body" type="text" />
     <attribute name="primaryAssetId" type="long" />
-    <attribute name="secondaryAssetIds" type="string" />
-    <attribute name="metadataJson" type="string" />
+    <attribute name="secondaryAssetIds" type="text" />
+    <attribute name="metadataJson" type="text" />
     <attribute name="status" type="enum" enum-values="DRAFT,PUBLISHED,ARCHIVED" />
     <attribute name="version" type="int" />
     <attribute name="createdAt" type="datetime" />

@@ -65,9 +65,12 @@ class CmsApplicationTest {
   void wholePageSavesMixedComponentBodiesInSubmittedOrder() throws Exception {
     mockMvc.perform(post("/admin/pages").param("slug", "mixed-editor-test").param("title", "Mixed editors")
         .param("componentType", "RICH_TEXT", "MARKDOWN").param("heading", "Rich", "Markdown")
-        .param("body", "<p><strong>Rich body</strong></p>", "**Markdown body**"))
+        .param("body", "<p><strong>Rich body, first</strong></p>", "**Markdown body, second**"))
         .andExpect(status().is3xxRedirection());
     var page = testPageService.fetchByParentPageIdAndSlug(null, "mixed-editor-test");
+    var original = contentManagementForTest.previewPage(page.getId());
+    org.junit.jupiter.api.Assertions.assertEquals("<p><strong>Rich body, first</strong></p>", original.components().get(0).source());
+    org.junit.jupiter.api.Assertions.assertEquals("**Markdown body, second**", original.components().get(1).source());
     mockMvc.perform(get("/admin/pages/" + page.getId()))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("data-cms-editor")))
@@ -85,6 +88,30 @@ class CmsApplicationTest {
 
   @Autowired private com.github.hwc2243.cms.service.PageService testPageService;
   @Autowired private com.github.hwc2243.cms.service.ContentManagementService contentManagementForTest;
+
+  @Test
+  @Transactional
+  void singlePageComponentRetainsCommasOnCreateAndUpdate() throws Exception {
+    String body = "<p>Whether you're stepping onto the mat or looking to level up your training, our Winter 2027 session starts in January.</p>";
+    String heading = "Karate, ages 5+";
+    mockMvc.perform(post("/admin/pages").param("slug", "commas-test").param("title", "Commas")
+        .param("componentType", "RICH_TEXT").param("heading", heading).param("body", body)
+        .param("primaryAssetId", ""))
+        .andExpect(status().is3xxRedirection());
+    var page = testPageService.fetchByParentPageIdAndSlug(null, "commas-test");
+    var component = contentManagementForTest.previewPage(page.getId()).components().getFirst();
+    org.junit.jupiter.api.Assertions.assertEquals(body, component.source());
+    org.junit.jupiter.api.Assertions.assertEquals(heading, component.heading());
+    String updated = body + "<p>Tuesday, January 5, 2027</p>";
+    mockMvc.perform(post("/admin/pages/" + page.getId() + "/draft")
+        .param("slug", page.getSlug()).param("title", page.getTitle())
+        .param("componentType", "RICH_TEXT").param("heading", heading).param("body", updated)
+        .param("primaryAssetId", ""))
+        .andExpect(status().is3xxRedirection());
+    component = contentManagementForTest.previewPage(page.getId()).components().getFirst();
+    org.junit.jupiter.api.Assertions.assertEquals(updated, component.source());
+    org.junit.jupiter.api.Assertions.assertEquals(heading, component.heading());
+  }
 
   @Test
   void pageFormatConversionUsesPageEndpoint() throws Exception {

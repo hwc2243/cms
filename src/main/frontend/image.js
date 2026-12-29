@@ -29,7 +29,9 @@ export const CmsImage = Node.create({
 });
 
 export const CmsImageClear = Node.create({
-  name: 'cmsImageClear', group: 'block', atom: true, priority: 1100,
-  parseHTML() { return [{ tag: 'p.cms-image-clear' }]; },
+  // A normal paragraph must remain the default empty block. Parse priority is
+  // separate so existing clear markers still take precedence over paragraphs.
+  name: 'cmsImageClear', group: 'block', atom: true, priority: 90,
+  parseHTML() { return [{ tag: 'p.cms-image-clear', priority: 1000 }]; },
   renderHTML() { return ['p', { class: 'cms-image-clear' }, ['br']]; },
 });

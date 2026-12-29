@@ -126,15 +126,14 @@ public abstract class AbstractPageAdminController extends AbstractAdminControlle
       @RequestParam("title") String title,
       @RequestParam(value = "summary", required = false, defaultValue = "") String summary,
       @RequestParam(value = "parentPageId", required = false) Long parentPageId,
-      @RequestParam(value = "componentType", required = false) List<String> componentType,
-      @RequestParam(value = "heading", required = false) List<String> heading,
-      @RequestParam(value = "body", required = false) List<String> body,
-      @RequestParam(value = "primaryAssetId", required = false) List<String> primaryAssetId,
+      jakarta.servlet.http.HttpServletRequest httpRequest,
       RedirectAttributes attributes) throws ServiceException {
     authorization.require(CmsAdminAction.CREATE_DRAFT, null);
     try {
       ContentDraftRequest request = new ContentDraftRequest(
-          slug, title, summary, inputs(componentType, heading, body, primaryAssetId), parentPageId);
+          slug, title, summary, inputs(parameters(httpRequest, "componentType"),
+              parameters(httpRequest, "heading"), parameters(httpRequest, "body"),
+              parameters(httpRequest, "primaryAssetId")), parentPageId);
       PageDTO page = contentManagementService.createDraft(request, getCurrentActor());
       attributes.addFlashAttribute("message", "Draft page created.");
       return "redirect:" + adminUrls().page(page.getId());
@@ -164,16 +163,14 @@ public abstract class AbstractPageAdminController extends AbstractAdminControlle
       @RequestParam("title") String title,
       @RequestParam(value = "summary", required = false, defaultValue = "") String summary,
       @RequestParam(value = "parentPageId", required = false) Long parentPageId,
-      @RequestParam(value = "componentType", required = false) List<String> componentType,
-      @RequestParam(value = "heading", required = false) List<String> heading,
-      @RequestParam(value = "body", required = false) List<String> body,
-      @RequestParam(value = "primaryAssetId", required = false) List<String> primaryAssetId,
+      jakarta.servlet.http.HttpServletRequest httpRequest,
       RedirectAttributes attributes) throws ServiceException {
     authorization.require(CmsAdminAction.EDIT_DRAFT, pageId);
     try {
       contentManagementService.updateDraft(pageId,
           new ContentDraftRequest(slug, title, summary,
-            inputs(componentType, heading, body, primaryAssetId), parentPageId), getCurrentActor());
+            inputs(parameters(httpRequest, "componentType"), parameters(httpRequest, "heading"),
+                parameters(httpRequest, "body"), parameters(httpRequest, "primaryAssetId")), parentPageId), getCurrentActor());
       attributes.addFlashAttribute("message", "Draft saved.");
     } catch (ServiceException ex) {
       attributes.addFlashAttribute("error", ex.getMessage());
@@ -254,6 +251,11 @@ public abstract class AbstractPageAdminController extends AbstractAdminControlle
   private Comparator<PageComponentDTO> componentOrder() {
     return Comparator.comparing(PageComponentDTO::getSortOrder,
         Comparator.nullsLast(Comparator.naturalOrder()));
+  }
+
+  private List<String> parameters(jakarta.servlet.http.HttpServletRequest request, String name) {
+    String[] values = request.getParameterValues(name);
+    return values == null ? List.of() : java.util.Arrays.asList(values);
   }
 
   private List<PageComponentInput> inputs(

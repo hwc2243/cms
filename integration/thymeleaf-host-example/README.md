@@ -245,6 +245,34 @@ contentManagementService.publishPage(page.getId(), actor);
 </article>
 ```
 
+## Component text storage
+
+CMS 0.0.22 uses ServiceBuilder's `text` type for `body`, `metadataJson`, and
+`secondaryAssetIds` in both `pageComponent` and `contentComponent`. They remain
+Java `String` values throughout the DTOs, services, and controllers; the generated
+entities now use `@Column(columnDefinition = "text")`. New databases therefore
+support content longer than 255 characters. The Maven plugin explicitly uses
+ServiceBuilder core 0.21.4, which adds this type.
+
+Existing PostgreSQL databases also need their columns widened. Apply this schema
+migration before accepting content edits (USMA supplies upgrade `1.0.9`):
+
+```sql
+ALTER TABLE page_component
+    ALTER COLUMN body TYPE text,
+    ALTER COLUMN metadata_json TYPE text,
+    ALTER COLUMN secondary_asset_ids TYPE text;
+
+ALTER TABLE content_component
+    ALTER COLUMN body TYPE text,
+    ALTER COLUMN metadata_json TYPE text,
+    ALTER COLUMN secondary_asset_ids TYPE text;
+```
+
+Existing values are preserved. Titles, headings, keys, and other short strings
+retain their existing mappings. Keep the `text` declarations in `service.xml`;
+editing generated entity annotations directly would be overwritten on a build.
+
 ## Navigation ordering
 
 The Pages screen links to **Order navigation** at `${cms.adminPagesPath}/order`

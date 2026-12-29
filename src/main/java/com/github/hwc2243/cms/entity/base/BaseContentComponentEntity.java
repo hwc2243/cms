@@ -54,16 +54,16 @@ public abstract class BaseContentComponentEntity extends AbstractBaseEntity
   @Column
   protected String heading = null;
   
-  @Column
+  @Column(columnDefinition = "text")
   protected String body = null;
   
   @Column
   protected Long primaryAssetId = null;
   
-  @Column
+  @Column(columnDefinition = "text")
   protected String secondaryAssetIds = null;
   
-  @Column
+  @Column(columnDefinition = "text")
   protected String metadataJson = null;
   
   @Column
